@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHealthData, cloudCare, mergeCloudCare, hasAnyReadings, recordedReadingLabel} from '../dist/health-data.js';
-import {renderTrends} from '../dist/charts.js';
+import {createHealthData, cloudCare, mergeCloudCare, hasAnyReadings, recordedReadingLabel} from '../web/health-data.js';
+import {renderTrends} from '../web/charts.js';
 
 const account={id:'owner-a'};
 const local={profile:{name:'Mochi',breed:'Golden retriever',weight:28.5,photo:'private-photo'},goals:{steps:8000,sleep:8},allergies:'None recorded',conditions:'None recorded',records:[],preferences:{pawPattern:true},healthCardModules:{vaccination:false}};

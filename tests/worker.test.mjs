@@ -688,12 +688,12 @@ test('static serving supports correct content types and HEAD without a catch-all
 test('build embeds static assets, ignores generated output and secrets, and preserves source assets', async t => {
   const root = await mkdtemp(join(tmpdir(), 'pawprint-worker-test-'));
   try {
-    await Promise.all(['dist/server', 'dist/assets', 'worker', '.openai'].map(path => mkdir(join(root, path), { recursive: true })));
+    await Promise.all(['web/server', 'web/assets', 'worker', '.openai'].map(path => mkdir(join(root, path), { recursive: true })));
     await Promise.all([
-      writeFile(join(root, 'dist/index.html'), '<h1>Test</h1>'),
-      writeFile(join(root, 'dist/assets/pet.png'), new Uint8Array([137, 80, 78, 71])),
-      writeFile(join(root, 'dist/.secret.json'), '{"secret":"never-embed"}'),
-      writeFile(join(root, 'dist/server/old.js'), 'never-embed-generated'),
+      writeFile(join(root, 'web/index.html'), '<h1>Test</h1>'),
+      writeFile(join(root, 'web/assets/pet.png'), new Uint8Array([137, 80, 78, 71])),
+      writeFile(join(root, 'web/.secret.json'), '{"secret":"never-embed"}'),
+      writeFile(join(root, 'web/server/old.js'), 'never-embed-generated'),
       writeFile(join(root, '.openai/hosting.json'), '{"project_id":"test"}'),
       writeFile(join(root, 'worker/index.js'), await readFile(new URL('../worker/index.js', import.meta.url))),
       writeFile(join(root, 'worker/auth.js'), await readFile(new URL('../worker/auth.js', import.meta.url))),
@@ -712,7 +712,7 @@ test('build embeds static assets, ignores generated output and secrets, and pres
     assert.ok(!/^import .*health-data\.js/m.test(source));
     assert.ok(!/^import .*billing\.js/m.test(source));
     assert.ok(!/^import .*shop\.js/m.test(source));
-    assert.equal(await readFile(join(root, 'dist/index.html'), 'utf8'), '<h1>Test</h1>');
+    assert.equal(await readFile(join(root, 'web/index.html'), 'utf8'), '<h1>Test</h1>');
     assert.deepEqual(JSON.parse(await readFile(join(root, 'dist/.openai/hosting.json'), 'utf8')), { project_id: 'test' });
     const module = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
     assert.equal(await (await module.default.fetch(new Request(origin))).text(), '<h1>Test</h1>');

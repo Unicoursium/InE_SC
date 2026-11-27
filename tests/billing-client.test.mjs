@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createBilling,checkoutDestination,consumeBillingReturn,subscriptionContent} from '../dist/billing.js';
+import {createBilling,checkoutDestination,consumeBillingReturn,subscriptionContent} from '../web/billing.js';
 const free={plan:'free',status:'none',canPurchase:true,canManage:false,mode:'live',reason:null,price:{amount:14400,currency:'cny',interval:'year',intervalCount:1},cancelAtPeriodEnd:false,currentPeriodEnd:null};
 const response=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}});
 const delayed=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};};

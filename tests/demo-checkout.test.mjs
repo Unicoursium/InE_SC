@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {demoProduct,demoDetails,validateDemoCheckout,createDemoReceipt,demoCheckoutContent} from '../dist/demo-checkout.js';
+import {demoProduct,demoDetails,validateDemoCheckout,createDemoReceipt,demoCheckoutContent} from '../web/demo-checkout.js';
 
 const now=new Date('2026-11-15T12:00:00Z');
 

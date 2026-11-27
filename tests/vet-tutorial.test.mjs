@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createVetTutorialResults,vetTutorialFeedback} from '../dist/vet-tutorial.js';
-import {ratingLabel,recoveryLabel} from '../dist/vet-data.js';
+import {createVetTutorialResults,vetTutorialFeedback} from '../web/vet-tutorial.js';
+import {ratingLabel,recoveryLabel} from '../web/vet-data.js';
 
 test('practice search creates clearly fictional, non-contactable clinic data',()=>{
  const result=createVetTutorialResults('W12 7GR');

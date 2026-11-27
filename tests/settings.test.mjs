@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { connectionIndicator, bindFrostControl, cloudDeviceStatus, hardwareAPIContent, refreshCloudRecords } from '../dist/settings.js';
-import { createDeviceConnection } from '../dist/device-connection.js';
+import { connectionIndicator, bindFrostControl, cloudDeviceStatus, hardwareAPIContent, refreshCloudRecords } from '../web/settings.js';
+import { createDeviceConnection } from '../web/device-connection.js';
 
 test('connection indicator distinguishes a demo connection from an actual Bluetooth link', () => {
   assert.deepEqual(connectionIndicator({status:'idle'}, {online:true,demo:true}), {tone:'connected',labelKey:'demoOnline'});

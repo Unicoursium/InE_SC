@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createTestScenarios} from '../dist/test-scenarios.js';
-import {createHealthData} from '../dist/health-data.js';
+import {createTestScenarios} from '../web/test-scenarios.js';
+import {createHealthData} from '../web/health-data.js';
 
 const account={id:'test-mochi',isTest:true};
 const saved=heart=>({heart,temp:34.6,steps:6248,sleep:7.7,source:'test',simulated:true,scenario:null,score:null,status:'unknown',history:[{date:'2026-11-15',heart}]});

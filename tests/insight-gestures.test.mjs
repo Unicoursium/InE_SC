@@ -40,8 +40,8 @@ globalThis.document = dialog.ownerDocument = {
   getElementById: id => elements[id],
   getSelection: () => ({ isCollapsed: true }),
 };
-const { initInsights } = await import('../dist/insights.js');
-const { createEmptySnapshot } = await import('../dist/model.js');
+const { initInsights } = await import('../web/insights.js');
+const { createEmptySnapshot } = await import('../web/model.js');
 const usual = { heart: 80, temp: 34.5, steps: 6500, sleep: 8 };
 let status = 'watch';
 let canDismiss = true;

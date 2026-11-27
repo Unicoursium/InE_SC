@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { placeCoachNote, placeAlertCoach } from '../dist/onboarding-position.js';
+import { placeCoachNote, placeAlertCoach } from '../web/onboarding-position.js';
 
 const intersects = (a, b) => a.left < b.right && a.left + a.width > b.left &&
   a.top < b.bottom && a.top + a.height > b.top;
@@ -96,7 +96,7 @@ test('many aligned content obstacles retain a clear caption position', () => {
 });
 
 test('Activity caption stays clear of page dots on short and tall screens', async () => {
-  const {placeActivityCoach}=await import('../dist/onboarding-position.js');
+  const {placeActivityCoach}=await import('../web/onboarding-position.js');
   for(const [width,height,dotsTop,noteHeight] of [[320,600,540,140],[430,880,800,120],[390,700,625,130]]){
     const note=placeActivityCoach({width,height,dotsTop,noteHeight});
     assert.ok(note.left>=20);

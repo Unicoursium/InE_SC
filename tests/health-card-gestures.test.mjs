@@ -77,9 +77,9 @@ globalThis.requestAnimationFrame = callback => callback();
 globalThis.FormData = class { constructor(form) { this.values = form.values; } get(name) { return this.values[name] ?? ''; } };
 let readFile = reader => { reader.result = 'data:application/pdf;base64,AA=='; reader.onload(); };
 globalThis.FileReader = class { readAsDataURL() { readFile(this); } };
-const { initHealthCard } = await import('../dist/health-card.js');
-const { openSheet } = await import('../dist/ui.js');
-const { installSwipeDismiss } = await import('../dist/settings-gestures.js');
+const { initHealthCard } = await import('../web/health-card.js');
+const { openSheet } = await import('../web/ui.js');
+const { installSwipeDismiss } = await import('../web/settings-gestures.js');
 const store = {
   profile: { name: 'Mochi', breed: 'Golden retriever', age: 3, weight: 28.5, sex: 'Female', photo: '' },
   allergies: 'None recorded', conditions: 'None recorded', deviceAlerts: [],

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createOnboardingState } from '../dist/onboarding-state.js';
+import { createOnboardingState } from '../web/onboarding-state.js';
 
 const makeStorage = () => { const data=new Map(); return { getItem:key=>data.get(key), setItem:(key,value)=>data.set(key,value) }; };
 test('normal accounts see the guide once, independently, and server completion works on another browser',async()=>{

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { withTestAssessment } from '../dist/model.js';
+import { withTestAssessment } from '../web/model.js';
 
 const testAccount = Object.freeze({ id: 'test_fixture', isTest: true });
 function cloudSnapshot(overrides = {}) {

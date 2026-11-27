@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { transcriptParts } from '../dist/companion-motion.js';
+import { transcriptParts } from '../web/companion-motion.js';
 
 test('appending live speech keeps the confirmed prefix still and marks only new words',()=>{
   assert.deepEqual(transcriptParts('Mochi is ','Mochi is resting.'),[

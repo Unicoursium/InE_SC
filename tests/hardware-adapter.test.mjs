@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHardwareData,createHardwareConnection,localHardware} from '../dist/hardware-client.js';
+import {createHardwareData,createHardwareConnection,localHardware} from '../web/hardware-client.js';
 test('hardware adapter imports without DOM; never enables local auth on hosted builds',()=>assert.equal(localHardware,false));
 test('hardware readings come from gateway and backend loss clears live health values',async()=>{
  const original=globalThis.fetch,oldWindow=globalThis.window,oldCustom=globalThis.CustomEvent;
@@ -15,8 +15,8 @@ test('hardware readings come from gateway and backend loss clears live health va
 });
 
 test('real-device pattern alerts remain distinct from owner and demo sources',async()=>{
- const {recordDeviceAlert}=await import('../dist/device-alerts.js');
- const {renderDeviceAlerts}=await import('../dist/device-alert-view.js');
+ const {recordDeviceAlert}=await import('../web/device-alerts.js');
+ const {renderDeviceAlerts}=await import('../web/device-alert-view.js');
  const rows=recordDeviceAlert([],{heart:100,temp:31,steps:20,sleep:0,baseline:{heart:80,temp:30},status:'watch',observationSource:'device'}, {source:'device',now:'2026-11-18T10:00:00Z',title:'Observed pattern changed'});
  assert.equal(rows.length,1);assert.equal(rows[0].source,'device');assert.match(renderDeviceAlerts(rows,{now:new Date('2026-11-18T10:01:00Z')}),/Device pattern · experimental/);
 });

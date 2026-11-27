@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderDeviceAlerts } from '../dist/device-alert-view.js';
+import { renderDeviceAlerts } from '../web/device-alert-view.js';
 
 const now = new Date('2026-11-13T12:00:00Z');
 

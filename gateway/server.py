@@ -91,7 +91,7 @@ class Handler(ReceiverHandler):
         if path=='/api/capabilities':return self.send(dict(configured=False,authenticated=False,chat=False,transcription=False,hardwareLocal=True))
         if path=='/api/auth/status':return self.send(dict(configured=False,session=None))
         if path.startswith('/api/'):return self.send(dict(code='local_gateway',message='本地硬件联调模式；账号、AI 和医院服务请使用软件组正式部署。'),503)
-        target=(ROOT/'dist'/('index.html' if path=='/' else path.lstrip('/'))).resolve();base=(ROOT/'dist').resolve()
+        target=(ROOT/'web'/('index.html' if path=='/' else path.lstrip('/'))).resolve();base=(ROOT/'web').resolve()
         if base not in target.parents or any(part.startswith('.') for part in target.relative_to(base).parts) or 'server' in target.relative_to(base).parts:return self.send({'error':'不存在'},404)
         if not target.is_file():return self.send({'error':'不存在'},404)
         content=target.read_bytes()

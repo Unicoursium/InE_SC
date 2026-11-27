@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPCMResampler, createRealtimeTranscription } from '../dist/realtime-transcription.js';
-import { createVoiceInput } from '../dist/voice-input.js';
+import { createPCMResampler, createRealtimeTranscription } from '../web/realtime-transcription.js';
+import { createVoiceInput } from '../web/voice-input.js';
 
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const deferred = () => { let resolve; const promise = new Promise(done => { resolve = done; }); return { promise, resolve }; };

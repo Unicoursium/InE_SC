@@ -25,7 +25,7 @@ async function withSheet(callback) {
   globalThis.document = { getElementById: id => elements[id] };
   try {
     // Each sheet module attaches its close listener to this fixture's dialog.
-    const api = await import(`../dist/ui.js?sheet-test=${++fixtureId}`);
+    const api = await import(`../web/ui.js?sheet-test=${++fixtureId}`);
     await callback({ ...api, dialog, elements, pending });
   } finally { globalThis.document = previous; }
 }

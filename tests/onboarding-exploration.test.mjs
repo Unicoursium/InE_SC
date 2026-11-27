@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {advanceExploration,canExplorePage,explorationComplete,activityScrollComplete} from '../dist/onboarding-exploration.js';
+import {advanceExploration,canExplorePage,explorationComplete,activityScrollComplete} from '../web/onboarding-exploration.js';
 
 test('completion requires Activity, its bottom, then Companion',()=>{
   let progress=0;

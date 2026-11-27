@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initSessionLoader } from '../dist/startup.js';
+import { initSessionLoader } from '../web/startup.js';
 
 function harness(){
   let clock=0,id=0;

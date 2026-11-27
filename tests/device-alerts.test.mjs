@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { recordDeviceAlert, updateDeviceAlertTrend, normalizeDeviceAlerts, alertCountSeries } from '../dist/device-alerts.js';
+import { recordDeviceAlert, updateDeviceAlertTrend, normalizeDeviceAlerts, alertCountSeries } from '../web/device-alerts.js';
 
 const at='2026-11-13T10:00:00.000Z';
 const baseline={heart:80,temp:34.5,steps:6500,sleep:8};

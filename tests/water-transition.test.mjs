@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {waterTransitionState,WATER_TRANSITION_DURATION} from '../dist/water-transition.js';
+import {waterTransitionState,WATER_TRANSITION_DURATION} from '../web/water-transition.js';
 
 test('water covers the screen before revealing the next page',()=>{
   for(let time=0;time<WATER_TRANSITION_DURATION+100;time+=5){
@@ -29,7 +29,7 @@ test('animation resolves predictably even for oversized or invalid frame timesta
 });
 
 test('full transition uses finite canvas geometry, reveals once and restores interactivity',async()=>{
-  const {waterTransition}=await import('../dist/water-transition.js');
+  const {waterTransition}=await import('../web/water-transition.js');
   const names=['document','window','matchMedia','getComputedStyle','devicePixelRatio','requestAnimationFrame','cancelAnimationFrame','Path2D'];
   const original=Object.fromEntries(names.map(name=>[name,globalThis[name]]));
   const queue=new Map();let rafId=0,reveals=0,removed=false,geometryCalls=0;

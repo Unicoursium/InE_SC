@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { installSettingsGestures, installSwipeDismiss, installCoachSwipeDismiss } from '../dist/settings-gestures.js';
+import { installSettingsGestures, installSwipeDismiss, installCoachSwipeDismiss } from '../web/settings-gestures.js';
 
 class Surface {
   handlers = new Map();

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initAuth } from '../dist/auth.js';
+import { initAuth } from '../web/auth.js';
 
 // A minimal DOM surface keeps these auth lifecycle tests dependency-free. It
 // parses the actual rendered controls; all handlers and requests are real.

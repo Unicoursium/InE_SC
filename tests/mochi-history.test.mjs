@@ -1,8 +1,8 @@
 import test, {beforeEach} from 'node:test';
 import assert from 'node:assert/strict';
-import {createMochiHistory, MOCHI_HISTORY_VERSION, MOCHI_DEMO_ESSENTIALS} from '../dist/mochi-history.js';
-import {selectAccount,readStore,saveStore} from '../dist/model.js';
-import {groupVisitSummaryRecords,isDewormingRecord} from '../dist/visit-summary.js';
+import {createMochiHistory, MOCHI_HISTORY_VERSION, MOCHI_DEMO_ESSENTIALS} from '../web/mochi-history.js';
+import {selectAccount,readStore,saveStore} from '../web/model.js';
+import {groupVisitSummaryRecords,isDewormingRecord} from '../web/visit-summary.js';
 
 const testAccount={id:'test-mochi',isTest:true,username:'mochi_test',petName:'Mochi',petBirthday:'2023-03-17',petSex:'female'};
 const testKey='pawprint-health.store.v3:test-mochi';

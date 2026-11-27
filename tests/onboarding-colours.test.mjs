@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { colourLesson, advanceColourLesson, colourTapAction } from '../dist/onboarding-colours.js';
-import { nextTourStep, onboardingSteps } from '../dist/onboarding-flow.js';
+import { colourLesson, advanceColourLesson, colourTapAction } from '../web/onboarding-colours.js';
+import { nextTourStep, onboardingSteps } from '../web/onboarding-flow.js';
 
 test('each real orb colour is acknowledged in green, yellow, red order before opening details',()=>{
   let progress=0;

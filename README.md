@@ -46,13 +46,13 @@ npm run build
 
 - `npm test` runs the automated Node test suite, including API, state, validation and interaction tests. Provider calls in tests use fixtures; passing tests do not demonstrate live hardware or payment processing.
 - `npm run build` generates **`dist/server/index.js`**, a Cloudflare Worker ES module with the frontend assets embedded. This generated file can be rebuilt and is excluded from the source export.
-- **Do not delete `dist/`.** In this project, most files inside `dist/` are the editable frontend source, not disposable build output. Only `dist/server/` is generated.
+- **Do not delete `web/`.** In this project, most files inside `web/` are the editable frontend source, not disposable build output. Only `dist/server/` is generated.
 
 ## 项目结构 / Project structure
 
 | Path | Contents |
 | --- | --- |
-| `dist/` | Native JavaScript modules, HTML, CSS and image/SVG assets; main frontend source |
+| `web/` | Native JavaScript modules, HTML, CSS and image/SVG assets; main frontend source |
 | `worker/index.js` | Backend request routing, AI integration and static asset serving |
 | `worker/auth.js` | Accounts, sessions, email verification and isolated TEST sessions |
 | `worker/health-data.js` | Pet profiles, devices, health records and hardware telemetry API |

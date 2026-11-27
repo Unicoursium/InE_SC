@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {clinicStats,clinicDistanceParts,clinicDisplayName} from '../dist/vet-presentation.js';
-import {PUBLIC_VET_RATINGS,publicVetRating} from '../dist/vet-public-ratings.js';
-import {exampleVetFeedback} from '../dist/vet-example-feedback.js';
+import {clinicStats,clinicDistanceParts,clinicDisplayName} from '../web/vet-presentation.js';
+import {PUBLIC_VET_RATINGS,publicVetRating} from '../web/vet-public-ratings.js';
+import {exampleVetFeedback} from '../web/vet-example-feedback.js';
 
 const brackenbury={id:'node/123',name:'Village Vet',address:'146 Goldhawk Road, London, W12 8HH',distanceKm:1};
 const empty={rating:null,reviewCount:0,reportedRecovery:{recoveredCount:0,completedCount:0},conditionRecovery:{recoveredCount:0,completedCount:0}};

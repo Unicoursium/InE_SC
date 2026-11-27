@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { medicalIcon } from '../dist/medical-icons.js';
+import { medicalIcon } from '../web/medical-icons.js';
 
 test('reusable care markers have independent accessible names without duplicate IDs or hidden semantics',()=>{
   for(const [kind,label] of [['vaccine','Vaccination record'],['deworming','Deworming record']]){

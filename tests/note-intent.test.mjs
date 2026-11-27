@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isHealthNoteRequest } from '../dist/note-intent.js';
+import { isHealthNoteRequest } from '../web/note-intent.js';
 
 for (const text of [
   '你好，请用中文简短说明健康卡可以记录哪些信息。',

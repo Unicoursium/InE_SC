@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { backgroundFrostSettings } from '../dist/background.js';
+import { backgroundFrostSettings } from '../web/background.js';
 
 test('default frost preserves the established material and zero leaves the photo clear', () => {
   assert.deepEqual(backgroundFrostSettings(), { intensity:60, scatter:24, grain:.16, integration:1 });

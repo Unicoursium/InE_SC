@@ -10,11 +10,11 @@ const mimeTypes = {
 };
 const marker = '/*__PAWPRINT_STATIC_ASSETS__*/ {}';
 
-// Static source files currently live in dist/. Preserve them, and do not embed
+// Static source files currently live in web/. Preserve them, and do not embed
 // generated server output, the hosting manifest, dotfiles, or source maps.
 export async function buildWorker(projectRoot) {
   const root = resolve(projectRoot);
-  const assetRoot = join(root, 'dist');
+  const assetRoot = join(root, 'web');
   const assets = {};
   async function walk(directory) {
     const entries = await readdir(directory, { withFileTypes: true });
@@ -32,7 +32,7 @@ export async function buildWorker(projectRoot) {
     }
   }
   await walk(assetRoot);
-  if (!assets['/index.html']) throw new Error('dist/index.html is required.');
+  if (!assets['/index.html']) throw new Error('web/index.html is required.');
   const workerSource = await readFile(join(root, 'worker/index.js'), 'utf8');
   if (workerSource.split(marker).length !== 2) throw new Error('Worker asset placeholder must appear exactly once.');
   let source = workerSource.replace(marker, JSON.stringify(assets));

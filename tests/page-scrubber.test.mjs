@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { installPageScrubber } from '../dist/page-scrubber.js';
-import { installPageGestures } from '../dist/gestures.js';
+import { installPageScrubber } from '../web/page-scrubber.js';
+import { installPageGestures } from '../web/gestures.js';
 
 class Surface {
   handlers = new Map();

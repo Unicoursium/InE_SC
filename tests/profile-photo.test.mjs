@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { prepareProfilePhoto, createProfilePhotoEditor, loadProfilePhoto, photoEditAborted } from '../dist/profile-photo.js';
-import { selectAccount, readStore, saveStore } from '../dist/model.js';
+import { prepareProfilePhoto, createProfilePhotoEditor, loadProfilePhoto, photoEditAborted } from '../web/profile-photo.js';
+import { selectAccount, readStore, saveStore } from '../web/model.js';
 
 const PHOTO = 'data:image/jpeg;base64,YWJj';
 const deferred = () => { let resolve,reject; const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject}; };

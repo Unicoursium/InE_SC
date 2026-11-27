@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {concernCategory,rankClinics,recommendationEvidence,recommendationText,validVetRadius} from '../dist/vet-recommendations.js';
-import {exampleVetFeedback} from '../dist/vet-example-feedback.js';
+import {concernCategory,rankClinics,recommendationEvidence,recommendationText,validVetRadius} from '../web/vet-recommendations.js';
+import {exampleVetFeedback} from '../web/vet-example-feedback.js';
 const vets=[{id:'close',distanceKm:.8},{id:'matched',distanceKm:3},{id:'far',distanceKm:12}];
 const recovery=(recoveredCount,completedCount)=>({conditionRecovery:{recoveredCount,completedCount}});
 const rated=(positiveCount,reviewCount,condition='vaccination')=>({conditionRating:{condition,positiveCount,reviewCount}});

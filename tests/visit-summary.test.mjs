@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupVisitSummaryRecords } from '../dist/visit-summary.js';
+import { groupVisitSummaryRecords } from '../web/visit-summary.js';
 
 test('preventive history stays visible even after many newer observations and medicines', () => {
   const vaccine = { id:'v', type:'vaccine', title:'Rabies entry', date:'2025-01-01', sample:true };
@@ -29,7 +29,7 @@ test('summary grouping preserves source records, clinical detail and original co
 });
 
 test('a green vaccination check accepts recorded past doses including legacy generic titles', async () => {
-  const {isRecordedVaccination}=await import('../dist/visit-summary.js');
+  const {isRecordedVaccination}=await import('../web/visit-summary.js');
   const now=new Date('2026-11-13').valueOf();
   const named={type:'vaccine',title:'Rabies vaccine',date:'2026-10-01',details:'Administered at appointment.'};
   assert.equal(isRecordedVaccination(named,now),true);
@@ -39,7 +39,7 @@ test('a green vaccination check accepts recorded past doses including legacy gen
 });
 
 test('parasite care completion distinguishes past records from future, planned and unadministered entries',async()=>{
-  const {isRecordedParasiteCare}=await import('../dist/visit-summary.js');
+  const {isRecordedParasiteCare}=await import('../web/visit-summary.js');
   const now=new Date('2026-11-13').valueOf();
   const past={type:'parasite',title:'Parasite care recorded',date:'2026-10-23'};
   for(const title of ['Parasite care recorded','Deworming completed','Flea and tick treatment']){
@@ -54,7 +54,7 @@ test('parasite care completion distinguishes past records from future, planned a
 });
 
 test('flea-only and unspecified parasite care are not relabelled as deworming', async () => {
-  const {isDewormingRecord}=await import('../dist/visit-summary.js');
+  const {isDewormingRecord}=await import('../web/visit-summary.js');
   assert.equal(isDewormingRecord({title:'Deworming tablet',details:'Recorded dose'}),true);
   assert.equal(isDewormingRecord({title:'体内驱虫'}),true);
   assert.equal(isDewormingRecord({title:'Flea and tick treatment'}),false);
@@ -64,7 +64,7 @@ test('flea-only and unspecified parasite care are not relabelled as deworming', 
 });
 
 test('medical-history cards preserve the full case while showing a short reason and explicit location gaps', async () => {
-  const {medicalHistoryPreview}=await import('../dist/visit-summary.js');
+  const {medicalHistoryPreview}=await import('../web/visit-summary.js');
   const record={title:'Follow-up visit',symptoms:'Repeated coughing after exercise. '.repeat(9),clinic:'Example Animal Hospital',city:'London',diagnosis:'Recorded clinical assessment',plan:'Recorded full care plan'};
   const summary=medicalHistoryPreview(record);
   assert.equal(summary.reason.length<=100,true);

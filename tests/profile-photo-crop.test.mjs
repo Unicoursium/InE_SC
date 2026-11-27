@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPhotoCrop, movePhotoCrop, zoomPhotoCrop, sourceCropRect } from '../dist/profile-photo-crop.js';
+import { createPhotoCrop, movePhotoCrop, zoomPhotoCrop, sourceCropRect } from '../web/profile-photo-crop.js';
 
 const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-8,`${actual} ≠ ${expected}`);
 

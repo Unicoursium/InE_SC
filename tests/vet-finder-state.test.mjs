@@ -16,7 +16,7 @@ host.querySelector=selector=>selector==='[data-vet-retry]'?retry:null;
 dialog.showModal=()=>{dialog.open=true;};dialog.close=()=>{dialog.open=false;dialog.emit('close');};
 const document={defaultView:win,getElementById:id=>({'app-sheet':dialog,'sheet-close':close,'sheet-title':new Node(),'sheet-eyebrow':new Node()}[id]),getSelection:()=>({isCollapsed:true})};
 dialog.ownerDocument=document;globalThis.window=win;globalThis.document=document;
-const {initVetFinder}=await import('../dist/vet-finder.js');
+const {initVetFinder}=await import('../web/vet-finder.js');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 test('failed clinic searches replace loading content with an actionable retry and restore controls',async()=>{
  const originalFetch=globalThis.fetch;const requested=[];

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_AVATAR, DEMO_AVATAR, profileAvatarSrc, profilePhotoPatch } from '../dist/avatar.js';
-import { createProfilePhotoEditor, photoEditAborted } from '../dist/profile-photo.js';
-import { selectAccount, readStore, saveStore } from '../dist/model.js';
+import { DEFAULT_AVATAR, DEMO_AVATAR, profileAvatarSrc, profilePhotoPatch } from '../web/avatar.js';
+import { createProfilePhotoEditor, photoEditAborted } from '../web/profile-photo.js';
+import { selectAccount, readStore, saveStore } from '../web/model.js';
 
 const PHOTO='data:image/jpeg;base64,YWJj';
 

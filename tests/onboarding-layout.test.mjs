@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { onboardingSteps, nextTourStep, isTourEntry } from '../dist/onboarding-flow.js';
-import { coachVisual } from '../dist/onboarding-motion.js';
-import { coachCopy } from '../dist/onboarding-copy.js';
-import { placeCoachNote } from '../dist/onboarding-position.js';
+import { onboardingSteps, nextTourStep, isTourEntry } from '../web/onboarding-flow.js';
+import { coachVisual } from '../web/onboarding-motion.js';
+import { coachCopy } from '../web/onboarding-copy.js';
+import { placeCoachNote } from '../web/onboarding-position.js';
 
 const steps=onboardingSteps();
 const byId=Object.fromEntries(steps.map(item=>[item.id,item]));

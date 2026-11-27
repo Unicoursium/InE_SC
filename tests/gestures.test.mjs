@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { installPageGestures } from '../dist/gestures.js';
+import { installPageGestures } from '../web/gestures.js';
 
 class Surface {
   handlers = new Map();

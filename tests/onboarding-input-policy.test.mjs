@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {isOnboardingTextEntry,onboardingInputPolicy} from '../dist/onboarding-input-policy.js';
+import {isOnboardingTextEntry,onboardingInputPolicy} from '../web/onboarding-input-policy.js';
 
 test('address, message and composition controls protect the tour before keyboard resize',()=>{
   for(const input of [{tagName:'INPUT',type:'search'},{tagName:'input',type:'text'},{tagName:'TEXTAREA'},{tagName:'SELECT'},{tagName:'DIV',isContentEditable:true}]) {

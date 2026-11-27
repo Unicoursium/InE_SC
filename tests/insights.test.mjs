@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 // UI imports attach two close listeners; the decision helper itself is DOM-free.
 globalThis.document = { getElementById: () => ({ addEventListener() {} }) };
-const { describeCurrentPattern, currentUrgentSigns } = await import('../dist/insights.js');
+const { describeCurrentPattern, currentUrgentSigns } = await import('../web/insights.js');
 const usual = { heart:80, temp:34.5, steps:6500, sleep:8 };
 const snapshot = values => ({ ...usual, baseline:{...usual}, status:'watch', ...values });
 
@@ -89,7 +89,7 @@ test('uploaded partial readings remain visible without inventing a baseline or h
 });
 
 test('urgent check does not convert simulated symptoms into owner observations', async () => {
-  const { initInsights } = await import('../dist/insights.js');
+  const { initInsights } = await import('../web/insights.js');
   const body={innerHTML:''};
   const element={textContent:'',setAttribute(){},addEventListener(){}};
   const form={addEventListener(){}};

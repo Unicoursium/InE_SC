@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPhotoCrop, movePhotoCrop, zoomPhotoCrop, serializePhotoCrop, restorePhotoCrop, sourceCropRect, encodePhotoEdit } from '../dist/profile-photo-crop.js';
-import { DEMO_AVATAR, profilePhotoEditSource, profilePhotoPatch } from '../dist/avatar.js';
-import { createProfilePhotoEditor, loadProfilePhoto, photoEditAborted } from '../dist/profile-photo.js';
-import { updateProfilePhoto, resolveBackgroundImage } from '../dist/background-images.js';
-import { selectAccount, readStore, saveStore } from '../dist/model.js';
+import { createPhotoCrop, movePhotoCrop, zoomPhotoCrop, serializePhotoCrop, restorePhotoCrop, sourceCropRect, encodePhotoEdit } from '../web/profile-photo-crop.js';
+import { DEMO_AVATAR, profilePhotoEditSource, profilePhotoPatch } from '../web/avatar.js';
+import { createProfilePhotoEditor, loadProfilePhoto, photoEditAborted } from '../web/profile-photo.js';
+import { updateProfilePhoto, resolveBackgroundImage } from '../web/background-images.js';
+import { selectAccount, readStore, saveStore } from '../web/model.js';
 
 const PHOTO='data:image/jpeg;base64,YWJj',SOURCE='data:image/jpeg;base64,ZGVm';
 const FRAME={zoom:2.5,centerX:.4,centerY:.55};

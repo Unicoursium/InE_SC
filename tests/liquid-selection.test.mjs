@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createLiquidSelection, liquidSelectionFrames } from '../dist/liquid-selection.js';
+import { createLiquidSelection, liquidSelectionFrames } from '../web/liquid-selection.js';
 
 function fixture({reduce=false,vertical=false}={}) {
   const callbacks=[],listeners=new Map(),rootListeners=new Map(),observers=[],activated=[];

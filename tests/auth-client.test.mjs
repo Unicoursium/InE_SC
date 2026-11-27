@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { authRequest } from '../dist/auth-client.js';
+import { authRequest } from '../web/auth-client.js';
 
 test('auth client distinguishes missing account storage from a missing email sender',async t=>{
   let code='auth_not_configured';

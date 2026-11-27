@@ -75,4 +75,3 @@ class GatewayTests(unittest.TestCase):
   with self.app.factory() as connection:row=connection.execute('select status from cloud_outbox where credential=?',(credential,)).fetchone()
   self.assertEqual(row[0],'sent');self.assertEqual(c.status()['counts'],{})
 if __name__=='__main__':unittest.main()
-

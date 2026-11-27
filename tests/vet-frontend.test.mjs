@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {projectCoordinate,unprojectCoordinate,fitMapView,wrapMapDelta} from '../dist/vet-map.js';
-import {cleanVet,vetDistance,recoveryLabel,ratingLabel,safeVetWebsite} from '../dist/vet-data.js';
+import {projectCoordinate,unprojectCoordinate,fitMapView,wrapMapDelta} from '../web/vet-map.js';
+import {cleanVet,vetDistance,recoveryLabel,ratingLabel,safeVetWebsite} from '../web/vet-data.js';
 
 test('geographic markers round-trip in Mercator and remain finite near polar limits',()=>{
  for(const point of [{lat:51.50944,lon:-.22675},{lat:-33.86,lon:151.2},{lat:0,lon:0},{lat:84,lon:179.99}]){

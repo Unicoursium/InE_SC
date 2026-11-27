@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createEmptySnapshot,createSnapshot} from '../dist/model.js';
+import {createEmptySnapshot,createSnapshot} from '../web/model.js';
 // The module also imports the shared dialog binding; these pure data tests do
 // not mount UI, but its two event bindings need a minimal document at import.
 const previousDocument=Object.getOwnPropertyDescriptor(globalThis,'document');
 Object.defineProperty(globalThis,'document',{configurable:true,value:{getElementById:()=>({addEventListener(){}})}});
-const {companionDeviceReply,companionHealthContext}=await import('../dist/companion.js');
+const {companionDeviceReply,companionHealthContext}=await import('../web/companion.js');
 if(previousDocument)Object.defineProperty(globalThis,'document',previousDocument);else delete globalThis.document;
 
 const unavailable='No device readings yet. Connect a collar to begin.';

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { emailAvailabilityStatus } from '../dist/auth.js';
+import { emailAvailabilityStatus } from '../web/auth.js';
 
 test('registration availability distinguishes storage and email without assuming delivery', () => {
   assert.equal(emailAvailabilityStatus({storageReady:true,emailConfigured:false,configured:false}), 'unavailable');

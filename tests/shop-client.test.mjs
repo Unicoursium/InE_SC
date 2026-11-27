@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createShop,consumeShopReturn,shopContent,formatShopPrice} from '../dist/shop.js';
+import {createShop,consumeShopReturn,shopContent,formatShopPrice} from '../web/shop.js';
 const product={id:'pawprint-one',name:'Pawprint One',price:{amount:29900,currency:'cny'},available:true,reason:null};
 const catalog={mode:'live',products:[product],shipping:{amount:1200,currency:'cny',countries:['GB','CN']}};
 const response=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}});

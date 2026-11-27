@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {waterDogPose,waterDogContours,waterDogWake,waterDogImpacts,waterDogParticles} from '../dist/water-dog.js';
+import {waterDogPose,waterDogContours,waterDogWake,waterDogImpacts,waterDogParticles} from '../web/water-dog.js';
 
 const radius=150;
 test('water animal remains finite and inside the local shading texture during every pose',()=>{

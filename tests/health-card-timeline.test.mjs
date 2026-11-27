@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 globalThis.document={getElementById:()=>({addEventListener(){}})};
-const { initHealthCard } = await import('../dist/health-card.js');
+const { initHealthCard } = await import('../web/health-card.js');
 
 function cardMarkup(records,tab='timeline',filter='all') {
   const handlers={};

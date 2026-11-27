@@ -49,8 +49,8 @@ async function fixture(t, { transcribe = () => Response.json({text:'Mochi is doi
   set('fetch', async (url, init) => { requests.push({ url, init });return url==='/api/transcribe'?transcribe(init):Response.json({ configured: true, authenticated: true, chat: true, transcription: true }); });
   storage.set('pawprint.companion.session.v1', JSON.stringify([{ role: 'user', text: 'Saved conversation', source: 'offline' }]));
   storage.set('pawprint.companion.voice-consent.v2:guest', 'yes');
-  const { initCompanion } = await import('../dist/companion.js');
-  const { openSheet, closeSheet } = await import('../dist/ui.js');
+  const { initCompanion } = await import('../web/companion.js');
+  const { openSheet, closeSheet } = await import('../web/ui.js');
   let opened = 0, cancelled = 0;
   const companion = initCompanion(root, { getStore: () => ({ profile: { name: 'Mochi' } }), getSnapshot: () => ({}), persist() {}, onChange() {}, onTextMode: () => opened++, onInputCancel: () => cancelled++ });
   companion.render(); await flush();

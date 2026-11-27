@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createOnboardingGuard,onboardingTargetAccess} from '../dist/onboarding-guard.js';
+import {createOnboardingGuard,onboardingTargetAccess} from '../web/onboarding-guard.js';
 
 class Surface {
   handlers=new Map();

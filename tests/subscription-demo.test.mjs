@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createSubscriptionDemo,subscriptionDemoContent} from '../dist/subscription-demo.js';
+import {createSubscriptionDemo,subscriptionDemoContent} from '../web/subscription-demo.js';
 
 const receipt={id:'demo_order_123',product:'pawprint-plus',amount:14400,currency:'cny',createdAt:'2026-11-15T18:00:00.000Z',mode:'demo'};
 function fixture(initial={id:'test-a',isTest:true}){

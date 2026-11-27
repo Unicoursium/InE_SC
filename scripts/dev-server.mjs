@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
 import { createWorker } from '../worker/index.js';
 const publicWorker=createWorker();
-const root=resolve(import.meta.dirname,'..','dist');
+const root=resolve(import.meta.dirname,'..','web');
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg'};
 // Deliberately local preview fixtures. These cookies are scenario selectors,
 // not credentials; no Worker, account database or production session is used.

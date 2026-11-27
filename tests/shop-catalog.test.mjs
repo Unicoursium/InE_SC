@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createDemoShopState,demoShopContent,demoShopProducts} from '../dist/shop.js';
+import {createDemoShopState,demoShopContent,demoShopProducts} from '../web/shop.js';
 
 const receipt={id:'demo_order_example',product:'pawprint-one',amount:35000,currency:'cny',createdAt:'2026-11-15T18:40:00Z',mode:'demo'};
 

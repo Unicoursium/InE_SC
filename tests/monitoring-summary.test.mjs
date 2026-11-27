@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { summarizeMonitoring } from '../dist/monitoring-summary.js';
-import { createSnapshot } from '../dist/model.js';
+import { summarizeMonitoring } from '../web/monitoring-summary.js';
+import { createSnapshot } from '../web/model.js';
 
 const localDate = (year, month, day, hour = 12) => new Date(year, month - 1, day, hour);
 const dayKey = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;

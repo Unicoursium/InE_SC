@@ -1,7 +1,7 @@
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { selectAccount, readStore, saveStore, normalizePreferences, normalizeBirthday, ageFromBirthday, createSnapshot, createEmptySnapshot, assessCurrentHealth } from '../dist/model.js';
-import { recordDeviceAlert } from '../dist/device-alerts.js';
+import { selectAccount, readStore, saveStore, normalizePreferences, normalizeBirthday, ageFromBirthday, createSnapshot, createEmptySnapshot, assessCurrentHealth } from '../web/model.js';
+import { recordDeviceAlert } from '../web/device-alerts.js';
 
 const demoKey = 'pawprint-health.store.v2';
 const account = { id: 'owner-a', username: 'Jamie', petName: 'Pip', petBirthday: '2022-03-04', petSex: 'female' };

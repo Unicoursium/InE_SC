@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { profileBackgroundSrc, resolveBackgroundImage, updateProfilePhoto, removeCustomBackground } from '../dist/background-images.js';
-import { DEFAULT_AVATAR, DEMO_AVATAR, profileAvatarSrc } from '../dist/avatar.js';
-import { createProfilePhotoEditor, photoEditAborted } from '../dist/profile-photo.js';
-import { selectAccount, readStore, saveStore } from '../dist/model.js';
+import { profileBackgroundSrc, resolveBackgroundImage, updateProfilePhoto, removeCustomBackground } from '../web/background-images.js';
+import { DEFAULT_AVATAR, DEMO_AVATAR, profileAvatarSrc } from '../web/avatar.js';
+import { createProfilePhotoEditor, photoEditAborted } from '../web/profile-photo.js';
+import { selectAccount, readStore, saveStore } from '../web/model.js';
 
 const PHOTO='data:image/jpeg;base64,YWJj',CUSTOM='data:image/webp;base64,ZGVm',REPLACEMENT='data:image/png;base64,Z2hp';
 const state=(mode='profile')=>({profile:{name:'Pip',photo:PHOTO,photoRemoved:false},preferences:{backgroundMode:mode,backgroundPhoto:CUSTOM,backgroundProfilePhoto:'',backgroundFrost:75,pawPattern:true}});

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isDemoAccount,hasCurrentReadings,hasHealthScore,emptyReadingLabel } from '../dist/readings-state.js';
-import {createSnapshot,createEmptySnapshot} from '../dist/model.js';
+import { isDemoAccount,hasCurrentReadings,hasHealthScore,emptyReadingLabel } from '../web/readings-state.js';
+import {createSnapshot,createEmptySnapshot} from '../web/model.js';
 test('real account stays outside simulation even when it has an identity',()=>{
   assert.equal(isDemoAccount({id:'new-owner'}),false);
   assert.equal(isDemoAccount({id:'mochi',isTest:true}),true);
