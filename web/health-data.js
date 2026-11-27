@@ -1,3 +1,4 @@
+import {appFetch} from './api-fetch.js';
 // The cookie-authenticated repository owns cloud care data. Appearance, photos,
 // open panels and credentials never enter this payload.
 const profileKeys = ['name', 'breed', 'birthday', 'age', 'weight', 'sex'];
@@ -23,7 +24,7 @@ export function mergeCloudCare(local = {}, pet = {}) {
   return {...local, ...Object.fromEntries(careKeys.filter(key => pet[key] !== undefined).map(key => [key, clone(pet[key])])), profile:{...local.profile, ...Object.fromEntries(profileKeys.filter(key => pet.profile?.[key] !== undefined).map(key => [key, pet.profile[key]]))}};
 }
 
-export function createHealthData({fetcher = (...args) => fetch(...args), storage, onSnapshot = () => {}, onPet = () => {}, onChange = () => {}, onError = () => {}, isVisible = () => true, pollMs = 15000, setTimer = setInterval, clearTimer = clearInterval} = {}) {
+export function createHealthData({fetcher = (...args) => appFetch(...args), storage, onSnapshot = () => {}, onPet = () => {}, onChange = () => {}, onError = () => {}, isVisible = () => true, pollMs = 15000, setTimer = setInterval, clearTimer = clearInterval} = {}) {
   if(storage === undefined) { try { storage = globalThis.localStorage; } catch { storage = null; } }
   let epoch = 0, controller = null, timer = null, refreshJob = null, saveJob = null, pending = null, pendingRevision = null, outboxKey = '', blocked = false, requestNumber = 0, acceptedRead = 0;
   const responseOrder = new WeakMap();

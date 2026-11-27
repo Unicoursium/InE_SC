@@ -1,3 +1,4 @@
+import {pagesHardware} from './runtime-mode.js';
 import {localHardware,createHardwareData,mountHardwarePanel} from './hardware-client.js';
 import { readStore, saveStore, createSnapshot, createEmptySnapshot, selectAccount, assessCurrentHealth, withTestAssessment } from './model.js';
 import { isDemoAccount, hasCurrentReadings, hasHealthScore, emptyReadingLabel } from './readings-state.js';
@@ -737,6 +738,6 @@ motionPreference.addEventListener('change', () => {
 
 if(localHardware){
  document.body.classList.add('pcde-real-mode');mountHardwarePanel();
- const badge=document.createElement('span');badge.className='pcde-local-badge';badge.textContent='真实项圈 · 本机联调 · PCDE-01';document.body.append(badge);
+ const badge=document.createElement('span');badge.className='pcde-local-badge';badge.textContent=pagesHardware?'PCDE-01 · 浏览器蓝牙 · 仅本机保存':'真实项圈 · 本机联调 · PCDE-01';document.body.append(badge);
  await authOptions.onLogin({id:'local-pcde-01',username:'Local hardware',name:'Local hardware',petName:'PCDE-01',role:'owner',demo:false,isTest:false});
 }

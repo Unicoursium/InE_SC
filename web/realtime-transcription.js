@@ -1,3 +1,4 @@
+import {appFetch} from './api-fetch.js';
 // Live audio, not a sequence of finished recordings. The project key stays in
 // the Worker; a 30-second client secret is held in memory for the handshake.
 const RATE = 24000;
@@ -174,7 +175,7 @@ export function createRealtimeTranscription({ onState = () => {}, onTranscript =
       stream = microphone;
       controller = new AbortController();
       timer = setTimeout(() => controller.abort(), 15_000);
-      const response = await fetch('/api/transcribe/session', {
+      const response = await appFetch('/api/transcribe/session', {
         method: 'POST', credentials: 'same-origin', signal: controller.signal,
         headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...(testMode ? { 'X-Pawprint-Test-Mode': '1' } : {}) }, body: '{}',
       });

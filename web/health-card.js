@@ -1,3 +1,4 @@
+import {appFetch} from './api-fetch.js';
 import { icon, escapeHTML, formatDate, openSheet, closeSheet, toast } from './ui.js';
 import { normalizeBirthday, ageFromBirthday } from './model.js';
 import { groupVisitSummaryRecords, isDewormingRecord, isRecordedVaccination, isRecordedParasiteCare, medicalHistoryPreview } from './visit-summary.js';
@@ -490,7 +491,7 @@ export function initHealthCard(root, { getStore, getSnapshot, getRole, persist, 
             const dataUrl = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(new Error('This file could not be read.')); reader.readAsDataURL(file); });
             if (!isCurrent()) return;
             if (requestController.signal.aborted) throw new DOMException('Reading timed out.', 'AbortError');
-            const response = await fetch('/api/records/scan', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json', ...(getAccount()?.isTest ? {'X-Pawprint-Test-Mode':'1'} : {})}, body:JSON.stringify({ dataUrl, mimeType:file.type, filename:file.name }), signal:requestController.signal });
+            const response = await appFetch('/api/records/scan', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json', ...(getAccount()?.isTest ? {'X-Pawprint-Test-Mode':'1'} : {})}, body:JSON.stringify({ dataUrl, mimeType:file.type, filename:file.name }), signal:requestController.signal });
             const result = await response.json().catch(() => ({}));
             if (!response.ok) throw new Error(response.status === 401 ? 'Sign in or use the Mochi test account to scan records.' : result.message || result.error?.message || 'The document could not be read. Try again.');
             if (!result.draft || typeof result.draft !== 'object') throw new Error('No readable record was found. Try a clearer document.');

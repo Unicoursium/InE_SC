@@ -1,3 +1,4 @@
+import {appFetch} from './api-fetch.js';
 /** The server owns credentials, email challenges and HttpOnly sessions. */
 export async function authRequest(path, body, { signal } = {}) {
   const controller = new AbortController();
@@ -5,7 +6,7 @@ export async function authRequest(path, body, { signal } = {}) {
   const abort = () => controller.abort();
   signal?.addEventListener('abort', abort, { once: true });
   try {
-    const response = await fetch(`/api/auth${path}`, {
+    const response = await appFetch(`/api/auth${path}`, {
       method: body === undefined ? 'GET' : 'POST',
       credentials: 'same-origin',
       cache: 'no-store',

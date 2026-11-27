@@ -1,3 +1,4 @@
+import {appFetch} from './api-fetch.js';
 import {mountDeviceViewer} from './device-viewer.js';
 import {installSwipeDismiss} from './settings-gestures.js';
 import {checkoutDestination} from './billing.js';
@@ -38,7 +39,7 @@ function cleanOrders(value){
   return Array.isArray(value)?value.filter(item=>item?.productId===productId&&typeof item.id==='string'&&orderStatuses.has(item.status)&&cleanPrice(item)).slice(0,20).map(item=>({id:item.id.slice(0,120),productId,quantity:1,amount:item.amount,currency:item.currency.toLowerCase(),status:item.status,createdAt:typeof item.createdAt==='string'&&Number.isFinite(Date.parse(item.createdAt))?item.createdAt:null,paidAt:typeof item.paidAt==='string'&&Number.isFinite(Date.parse(item.paidAt))?item.paidAt:null})):[];
 }
 
-export function createShop({getAccount=()=>null,fetchImpl=(...args)=>fetch(...args),navigate=url=>window.location.assign(url),onChange=()=>{}}={}){
+export function createShop({getAccount=()=>null,fetchImpl=(...args)=>appFetch(...args),navigate=url=>window.location.assign(url),onChange=()=>{}}={}){
   let identity=accountKey(getAccount()),epoch=0,state=empty(),loadingPromise=null;
   function sync(){const next=accountKey(getAccount());if(next!==identity){identity=next;epoch++;state=empty();loadingPromise=null;}state.canBuy=canBuy(getAccount());return identity;}
   function getState(){sync();return {...state,shipping:state.shipping?{...state.shipping,countries:[...state.shipping.countries]}:null,products:state.products.map(item=>({...item,price:item.price?{...item.price}:null})),orders:state.orders.map(item=>({...item}))};}

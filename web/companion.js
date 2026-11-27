@@ -1,3 +1,4 @@
+import {appFetch} from './api-fetch.js';
 import { icon, escapeHTML, openSheet, closeSheet, toast } from './ui.js';
 import { createVoiceInput } from './voice-input.js';
 import { isHealthNoteRequest } from './note-intent.js';
@@ -267,7 +268,7 @@ export function initCompanion(root, { getStore, getSnapshot, persist, onChange, 
     const latest=()=>generation===accountGeneration ? capabilityPromise || capabilities : null;
     capabilityPromise=(async()=>{
       try {
-        const response=await fetch('/api/capabilities',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json',...(isTestAccount?{'X-Pawprint-Test-Mode':'1'}:{})},signal:controller.signal});
+        const response=await appFetch('/api/capabilities',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json',...(isTestAccount?{'X-Pawprint-Test-Mode':'1'}:{})},signal:controller.signal});
         if(!response.ok)throw new Error('capability-unavailable');
         const value=await response.json();
         if(!isCurrent())return latest();
@@ -570,7 +571,7 @@ export function initCompanion(root, { getStore, getSnapshot, persist, onChange, 
     try{
       const history=messages.filter(item=>item.id<=userMessage.id && !item.pending && (item.role==='user'||!['offline','auth'].includes(item.source))).slice(-16).map(item=>({role:item.role,content:item.text.slice(0,4000)}));
       while(history.length>1 && history.reduce((total,item)=>total+item.content.length,0)>16000)history.shift();
-      const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json',...(isTestAccount?{'X-Pawprint-Test-Mode':'1'}:{})},credentials:'same-origin',body:JSON.stringify({messages:history.length?history:[{role:'user',content:userMessage.text}],context:requestContext()}),signal:controller.signal});
+      const response=await appFetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json',...(isTestAccount?{'X-Pawprint-Test-Mode':'1'}:{})},credentials:'same-origin',body:JSON.stringify({messages:history.length?history:[{role:'user',content:userMessage.text}],context:requestContext()}),signal:controller.signal});
       if(!isCurrent())return;
       const result=await response.json().catch(()=>({}));
       if(!isCurrent())return;

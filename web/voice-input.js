@@ -1,3 +1,4 @@
+import {appFetch} from './api-fetch.js';
 import { createRealtimeTranscription, prepareRealtimeAudio, supportsRealtimeTranscription } from './realtime-transcription.js';
 
 const MAX_MS = 30_000;
@@ -183,7 +184,7 @@ export function createVoiceInput({ onState = () => {}, onTranscript = () => {}, 
     current.previewTimer = setTimeout(() => controller.abort(), 12_000);
     try {
       const body = new FormData(); body.append('audio', audio, 'voice-live.wav');
-      const response = await fetch('/api/transcribe', { method: 'POST', body, credentials: 'same-origin', signal: controller.signal, headers: { Accept: 'application/json', ...(current.testMode ? { 'X-Pawprint-Test-Mode': '1' } : {}) } });
+      const response = await appFetch('/api/transcribe', { method: 'POST', body, credentials: 'same-origin', signal: controller.signal, headers: { Accept: 'application/json', ...(current.testMode ? { 'X-Pawprint-Test-Mode': '1' } : {}) } });
       const result = await response.json().catch(() => ({}));
       if (!valid(current) || current.stopping || controller.signal.aborted) return;
       if (!response.ok) {
@@ -295,7 +296,7 @@ export function createVoiceInput({ onState = () => {}, onTranscript = () => {}, 
     current.controller = controller;
     current.timer = setTimeout(() => controller.abort(), 45_000);
     try {
-      const response = await fetch('/api/transcribe', { method: 'POST', body, credentials: 'same-origin', signal: controller.signal, headers: { Accept: 'application/json', ...(current.testMode ? { 'X-Pawprint-Test-Mode': '1' } : {}) } });
+      const response = await appFetch('/api/transcribe', { method: 'POST', body, credentials: 'same-origin', signal: controller.signal, headers: { Accept: 'application/json', ...(current.testMode ? { 'X-Pawprint-Test-Mode': '1' } : {}) } });
       const result = await response.json().catch(() => ({}));
       if (!valid(current)) return;
       if (!response.ok) {
@@ -332,7 +333,7 @@ export function createVoiceInput({ onState = () => {}, onTranscript = () => {}, 
   async function startRecorder(current) {
     let checkingCapabilities = true;
     try {
-      const capabilities = typeof getCapabilities === 'function' ? await getCapabilities() : await fetch('/api/capabilities', { credentials: 'same-origin', headers: { Accept: 'application/json', ...(current.testMode ? { 'X-Pawprint-Test-Mode': '1' } : {}) } }).then(response => {
+      const capabilities = typeof getCapabilities === 'function' ? await getCapabilities() : await appFetch('/api/capabilities', { credentials: 'same-origin', headers: { Accept: 'application/json', ...(current.testMode ? { 'X-Pawprint-Test-Mode': '1' } : {}) } }).then(response => {
         if (!response.ok) throw new Error('Capabilities could not be checked.');
         return response.json();
       });

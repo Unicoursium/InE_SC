@@ -1,3 +1,4 @@
+import {appFetch} from './api-fetch.js';
 // Billing state is always fetched from the authenticated server. Local plan
 // preferences and checkout return parameters never establish paid access.
 const emptyState = () => ({loaded:false,loading:false,busy:'',error:'',plan:'free',status:'none',canPurchase:false,canManage:false,mode:'unconfigured',reason:null,price:null,cancelAtPeriodEnd:false,currentPeriodEnd:null,returnIntent:null});
@@ -28,7 +29,7 @@ function serverState(value={}) {
   return {plan,status,mode,price,canPurchase:value.canPurchase===true&&mode!=='unconfigured'&&!!price,canManage:value.canManage===true&&mode!=='unconfigured',reason:['payment_setup_required','test_account'].includes(value.reason)?value.reason:null,cancelAtPeriodEnd:value.cancelAtPeriodEnd===true,currentPeriodEnd:typeof value.currentPeriodEnd==='string'&&Number.isFinite(Date.parse(value.currentPeriodEnd))?value.currentPeriodEnd:null};
 }
 
-export function createBilling({getAccount=()=>null,fetchImpl=(...args)=>fetch(...args),navigate=url=>window.location.assign(url),onChange=()=>{}}={}) {
+export function createBilling({getAccount=()=>null,fetchImpl=(...args)=>appFetch(...args),navigate=url=>window.location.assign(url),onChange=()=>{}}={}) {
   let identity=accountKey(getAccount()),epoch=0,state=emptyState(),loadingPromise=null;
   function syncIdentity(){const next=accountKey(getAccount());if(next!==identity){identity=next;epoch++;state=emptyState();loadingPromise=null;}return identity;}
   function emit(){onChange({...state});}
