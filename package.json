@@ -1,10 +1,16 @@
 {
-  "name": "pawprint-health",
+  "name": "pcde-collar-app",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node scripts/dev-server.mjs",
-    "build": "node scripts/build-worker.mjs",
+    "dev": "node scripts/preview-pages.mjs",
+    "dev:cloud": "node scripts/dev-server.mjs",
+    "build": "node scripts/build-pages.mjs",
+    "build:pages": "node scripts/build-pages.mjs",
+    "build:worker": "node scripts/build-worker.mjs",
     "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=24 <25"
   }
 }

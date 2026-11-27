@@ -141,7 +141,7 @@ test('hardware setup escapes labels and one-time secrets and marks test uploads 
   assert.match(html,/&lt;\/textarea&gt;&lt;script&gt;secret&lt;\/script&gt;/);
   assert.doesNotMatch(html,/<script>|<img src=x/);
   assert.match(html,/data-revoke-upload="device-1"/);
-  assert.match(html,/href="\/docs\/hardware-api.html"/);
+  assert.match(html,/href="\.\/docs\/hardware-api.html"/);
   assert.doesNotMatch(html,/data-hardware-form/,'new credential cannot be overwritten by creating a second device before Done');
 });
 

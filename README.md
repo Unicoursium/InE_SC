@@ -1,95 +1,70 @@
-> **真实硬件联调版（2026-11-18）**：新增 PCDE-01 的 Mac BLE 网关与真实数据模式，入口为 `启动真实项圈App.command` / http://127.0.0.1:8767/ 。详见 [硬件联调说明](docs/hardware/INTEGRATION_中文.md)。本次只验证本地，未修改线上部署。以下保留软件组原始项目说明。
+# PCDE · PawPrint Collar App
 
-# PawPrint Health · PCDE App
+**GitHub Pages：<https://unicoursium.github.io/InE_SC/>**
 
-宠物健康监测 App 的完整源码：健康水球、每日活动与趋势、健康档案、设备连接与数据上传、AI 助手、新手引导、硬件商店及模拟订阅购买。
+宠物项圈实验 App。Pages 静态版可在支持 Web Bluetooth 的浏览器中直接连接 **PCDE-01**，接收真实数据，并在本机保存观测与每日统计。原有 Mac Python 网关和可选云端后端也保留在仓库中。
 
-Complete source for the PawPrint pet-health app: wellness orb, activity and trends, health records, device connection and telemetry, AI companion, onboarding, hardware shop and simulated subscription checkout.
+## 目录
 
-- **Source snapshot:** Sites version 53, published 17 November 2026
-- **Source commit:** `f555de246cda5eeac8611dcae803ab5b5216798b`
-- **Existing hosted app:** https://pawprint-health.zipeiweng453524.chatgpt.site/
+```text
+web/                 网页源码：HTML / CSS / 原生 JavaScript
+scripts/             Pages 构建、子路径预览、可选 Worker 构建
+gateway/             Mac BLE + Python 本机网关（Pages 不运行它）
+worker/              可选 Cloudflare Worker 后端
+drizzle/             可选后端数据库迁移
+tests/               软件测试；fixtures 中仅有人工构造的协议数据
+docs/                对接与部署说明
+.github/workflows/   main 推送后测试、构建、部署 Pages
+dist/pages/          自动生成的 Pages 产物，不提交
+dist/server/         自动生成的 Worker 产物，不提交
+```
 
-This is a source handoff. Copying the code to GitHub does not transfer the hosted database, production secrets, accounts or deployment configuration.
+## 本地预览 Pages
 
-## 本地运行 / Run locally
+使用 Node.js 24；项目不需要安装第三方 npm 包。
 
-Use **Node.js 24.x** with npm. The export was prepared in Node **24.22.1**. Tests use Node's built-in `node:sqlite`. The project currently declares no third-party npm dependencies, so an `npm install` step is not required.
-
-解压代码包后进入 `PCDE-App` 文件夹。代码上传到 GitHub 后，也可以使用下面的 clone 命令。
-
-After extracting the archive, open its `PCDE-App` folder. Once the source has been uploaded to GitHub, cloning is an alternative.
-
-```bash
-# GitHub option, after upload:
-git clone https://github.com/ZipeiWeng/PCDE-App.git
-cd PCDE-App
-
-# Or run this inside the extracted PCDE-App folder:
+```sh
+npm test
+npm run build
 npm run dev
 ```
 
-Open **http://localhost:4173/** and choose **Explore demo**.
+打开 **http://127.0.0.1:4173/InE_SC/**。该预览故意保留仓库子路径，便于发现部署到项目 Pages 后的资源路径错误。
 
-`npm run dev` starts the UI preview, not a fully configured production backend. Real sign-in, email verification, AI requests and authenticated database writes are deliberately unavailable in this preview. The TEST-account sign-in button needs the deployed backend; use **Explore demo** for local UI work. Public clinic/catalog reads and a small set of preview fixtures are implemented in `scripts/dev-server.mjs`.
+## 连接项圈
 
-**中文说明：** 本地先使用 **Explore demo** 查看界面和交互。将密钥填入文件不会自动启用本地登录、验证码或 AI；这些功能需要在后端运行环境中绑定数据库并配置密钥。
+1. PCDE-01 保持供电并运行本项目所兼容的 BLE v1 固件。
+2. 使用支持 Web Bluetooth 的 Chrome／Edge，打开 HTTPS Pages 地址或本机预览。
+3. Activity → 扫描并连接项圈 → 在浏览器选择器中选择 PCDE-01。
+4. 桌面测试不要勾选狗狗佩戴确认。没有有效结果时显示空缺，不使用 Demo 数值补齐。
 
-## 检查与构建 / Check and build
+网页每秒读取汇总；PPG 模块约每四秒更新一次读取。首次连接需要用户操作浏览器蓝牙选择器。Safari、部分 iPhone 和内嵌浏览器可能不支持此 API，页面会明确说明。
 
-Run from the project root:
+数据保存在**当前浏览器的 IndexedDB**，不上传 GitHub。最近最多约 10,000 包保留用于 CSV 导出，每日汇总另外持久保存。清理站点数据会删除本机记录；浏览器关闭或断线时没有板载历史补传。请勿同时让 Python 网关和浏览器争用同一项圈连接。
 
-```bash
-npm test
-npm run build
+## 自动部署与提交
+
+每个完整改动先做本地 commit，再 push 到 `main`。GitHub Actions 自动运行测试、构建 `dist/pages/` 并部署 Pages。仓库的 Pages 发布源应为 **GitHub Actions**。
+
+```sh
+git add <修改的文件>
+git commit -m "说明本次改动"
+git push origin main
 ```
 
-- `npm test` runs the automated Node test suite, including API, state, validation and interaction tests. Provider calls in tests use fixtures; passing tests do not demonstrate live hardware or payment processing.
-- `npm run build` generates **`dist/server/index.js`**, a Cloudflare Worker ES module with the frontend assets embedded. This generated file can be rebuilt and is excluded from the source export.
-- **Do not delete `web/`.** In this project, most files inside `web/` are the editable frontend source, not disposable build output. Only `dist/server/` is generated.
+## 功能范围
 
-## 项目结构 / Project structure
+- Pages 可用：真实 BLE 订阅、CRC 分片重组、心率／温度与行为候选、断线与过期状态、本机记录、CSV、保守静止推断和实验性个体基线比较。
+- 需要独立后端：正式账号、邮件、AI／语音服务、医院检索、云端遥测上传和真实支付。Pages 不提供这些服务，也不存放云端密钥。
+- 睡眠、候选行为、PPG 犬用准确度与模式分数仍需实物和犬用验证；分数不是医学诊断。不要把数值稳定等同于准确。
+- 浏览器原生 BLE 路径已用跨语言协议样例和模拟 GATT 测试验证；其真实硬件兼容性仍需在支持的浏览器中复测。
 
-| Path | Contents |
-| --- | --- |
-| `web/` | Native JavaScript modules, HTML, CSS and image/SVG assets; main frontend source |
-| `worker/index.js` | Backend request routing, AI integration and static asset serving |
-| `worker/auth.js` | Accounts, sessions, email verification and isolated TEST sessions |
-| `worker/health-data.js` | Pet profiles, devices, health records and hardware telemetry API |
-| `worker/vet-feedback.js` | Clinic feedback API |
-| `worker/billing.js`, `worker/shop.js` | Retained live-payment backend implementation; not used by the current simulated purchase UI |
-| `drizzle/` | Ordered SQLite/D1 schema migrations and migration journal |
-| `scripts/` | Local preview server and Worker build script |
-| `tests/` | Automated regression tests |
-| `docs/` | Hardware, subscription and shop handoff documentation |
-| `.env.example` | Configuration checklist with placeholders only; not automatically loaded by the preview |
+Mac 网关：双击 `启动真实项圈App.command`，访问 http://127.0.0.1:8767/ 。可选后端构建：`npm run build:worker`。原软件组演示预览：`npm run dev:cloud`。
 
-## 部署完整后端 / Deploy the full app
+## 来源与文档
 
-The backend targets **Cloudflare Workers + D1**. There is no production database or account data in this repository. Before deployment:
+本项目基于软件组 [ZipeiWeng/PCDE-App](https://github.com/ZipeiWeng/PCDE-App) 的公开源码，保留原提交历史，增加 PCDE-01 实机对接和 Pages 支持。
 
-1. Create a D1 database and bind it to the Worker as **`AUTH_DB`**.
-2. Apply the SQL migrations in `drizzle/` in numeric order, from `0000_pawprint_auth.sql` through `0004_pawprint_shop.sql`. The `meta/_journal.json` file describes the source migration history; it does not prove that a new database has been migrated.
-3. Configure runtime secrets and variables using `.env.example` as a checklist. Authentication requires an `AUTH_SECRET` of at least 32 characters; email delivery additionally needs its provider configuration. AI features require their server-side API configuration.
-4. Run `npm run build`, then deploy the generated Worker with your own account, bindings and deployment configuration. Serve the frontend and `/api/` routes together over HTTPS.
-5. Verify account creation, sign-in, email delivery, AI and device uploads against the new deployment. Update deployment-specific URLs in handoff documentation if the domain changes.
-
-The original Sites identity/configuration is intentionally omitted from this portable export. No Cloudflare account ID or database ID is supplied; use the values belonging to your deployment.
-
-**GitHub Pages 不能直接运行完整后端。** GitHub stores the source. GitHub Pages alone does not run this Worker, D1 database, authentication or AI APIs. Hosting only the static files is not equivalent to deploying the complete app.
-
-## 演示状态 / Demo behaviour
-
-- Shop product: **Pawprint One, CNY 350**. Subscription: **Pawprint Plus, CNY 144/year**.
-- The current shop and subscription UI use **simulated checkout**: address → payment method → Pay → **Order Placed**. No payment or recurring charge is made.
-- Completing simulated subscription checkout shows Plus as the current plan for that session and removes the repeated-purchase button. Starting a fresh TEST session or reloading resets its demo membership to Free, so the complete purchase flow can be demonstrated again.
-- Mock payment/address values stay in the temporary checkout form. A demo receipt is not a real billing entitlement.
-- Simulated readings, tutorial examples and TEST data must remain distinguishable from real device readings. Health guidance is not a diagnosis.
-
-## 对接文档 / Integration documents
-
-- [Hardware API · 硬件上传接口、认证和数据格式](docs/hardware-api.md)
-- [Subscription checkout and retained payment backend](docs/PAYMENTS.md)
-- [Hardware shop and checkout](docs/SHOP.md)
-
-Keep real API keys, device upload tokens, credentials, database exports and customer information out of Git. The example configuration contains no working secrets.
+- [部署说明](docs/DEPLOYMENT.md)
+- [硬件对接与算法边界](docs/hardware/INTEGRATION_中文.md)
+- [原软件组交接说明](docs/UPSTREAM_README.md)
