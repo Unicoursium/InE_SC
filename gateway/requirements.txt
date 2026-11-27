@@ -1,0 +1,2 @@
+# macOS / Python 3.9; isolated environment, does not alter USB project.
+bleak==0.22.3

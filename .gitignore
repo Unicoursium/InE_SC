@@ -23,3 +23,11 @@ dist/.openai/
 .openai/
 *.zip
 *.tar.gz
+
+# Local physical-hardware integration state
+.venv/
+data/
+__pycache__/
+
+# Private measurements and diagnostic captures
+local-validation/

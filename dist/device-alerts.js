@@ -1,6 +1,6 @@
 const METRICS = ['heart', 'temp', 'steps', 'sleep'];
 const SIGNS = ['breathing_difficulty', 'collapse', 'blue_gums', 'seizure', 'severe_pain'];
-const SOURCES = ['demo', 'owner'];
+const SOURCES = ['demo', 'owner', 'device'];
 const LEVELS = ['watch', 'alert'];
 const TREND_STATES = ['insufficient', 'improving', 'worsening', 'unchanged'];
 const DAY = 24 * 60 * 60 * 1000;

@@ -1,3 +1,4 @@
+import {localHardware,createHardwareData,mountHardwarePanel} from './hardware-client.js';
 import { readStore, saveStore, createSnapshot, createEmptySnapshot, selectAccount, assessCurrentHealth, withTestAssessment } from './model.js';
 import { isDemoAccount, hasCurrentReadings, hasHealthScore, emptyReadingLabel } from './readings-state.js';
 import { createHealthData, mergeCloudCare, cloudCare, hasAnyReadings, recordedReadingLabel } from './health-data.js';
@@ -57,6 +58,7 @@ let orbTransitionEpoch = 0;
 let returnToSettings = false;
 let syncTimer;
 const alerts = [];
+let lastHardwareAssessmentAt=0;
 let guideAccount = null;
 let guideSnapshot = null;
 let guideStorage;
@@ -193,7 +195,7 @@ function cloudSnapshotWithSigns(value) {
   const triage=assessCurrentHealth(value,reportedSigns);
   return {...value,observedSigns:reportedSigns,observationSource:'owner',triage,status:triage.level};
 }
-const healthData = createHealthData({
+const healthData = (localHardware ? createHardwareData : createHealthData)({
   isVisible:()=>!document.hidden,
   onPet(pet) {
     if(JSON.stringify(cloudCare(store))===JSON.stringify(cloudCare(pet)))return;
@@ -205,6 +207,14 @@ const healthData = createHealthData({
     latestCloudSnapshot=value;
     if(guide.active||demoMode)return;
     snapshot=cloudSnapshotWithSigns(value);online=value.connected===true||deviceState.status==='connected';
+    if(value.hardware&&value.score!==null&&value.connected&&store.preferences?.alertsEnabled!==false&&Date.now()-lastHardwareAssessmentAt>=60000){
+      lastHardwareAssessmentAt=Date.now();const now=value.updatedAt,previous=store.deviceAlerts||[];
+      const data={...value,heart:value.assessment.deviations.find(d=>d.key==='heart')?.current,temp:value.assessment.deviations.find(d=>d.key==='temp')?.current};
+      let history=updateDeviceAlertTrend(previous,data,{source:'device',now});
+      const recent=history.find(e=>e.source==='device'&&Date.parse(now)-Date.parse(e.at)<6*3600000);
+      if(value.status==='watch'&&!recent){history=recordDeviceAlert(history,data,{source:'device',now,title:'Observed pattern changed',risk:'Experimental comparison with this pet’s observed baseline; not a diagnosis.',reason:value.assessment.deviations.map(d=>d.label+': '+Number(d.current).toFixed(2)+' / baseline '+Number(d.baseline).toFixed(2)).join('; ')});alerts.push({title:'Observed pattern changed',date:time.format(new Date(now)),detail:'Device baseline comparison · check fit, behaviour and symptoms.'});}
+      if(history!==previous)persist({...store,deviceAlerts:history});
+    }
     // Keep the conversation and open forms intact while new readings arrive.
     renderHome();renderData();if(!$('card-screen').hidden)card.render();
   },
@@ -236,7 +246,7 @@ const settings = initSettings($('settings-screen'), {
   onLanguageChange: () => applyPreferences(),
   onScenario() { settings.close();if(!demoMode&&!activeAccount.isTest)startDemo();$('demo-button').click(); },
   onDeviceToggle() { online = !online; refreshViews(); return online; },
-  onSync() { if(healthData.getState().authenticated&&!demoMode)return healthData.refresh();if (!online || !demoMode || !hasCurrentReadings(snapshot)) return false; snapshot={...snapshot,updatedAt:new Date().toISOString()}; renderData(); return true; },
+  onSync() { if(localHardware)return healthData.refresh();if(healthData.getState().authenticated&&!demoMode)return healthData.refresh();if (!online || !demoMode || !hasCurrentReadings(snapshot)) return false; snapshot={...snapshot,updatedAt:new Date().toISOString()}; renderData(); return true; },
   onDemoRole() { settings.close(); enterApp(role === 'owner' ? 'vet' : 'owner'); },
 });
 const shop = initShop($('shop-screen'), {
@@ -286,7 +296,7 @@ function openSettings(section = 'profile') {
   settings.open(target, { sidebarOpen: target !== 'device' });
 }
 const sessionLoader=initSessionLoader($('app-shell'));
-const auth = initAuth($('login-screen'), {
+const authOptions = {
   getDefaultNames: () => ({ ownerName: store.ownerName, doctorName: store.doctorName }),
   async onLogin(account) {
     let loaded;
@@ -328,9 +338,10 @@ const auth = initAuth($('login-screen'), {
       settings.acceptBillingReturn(intent);
       return;
     }
-    if (guideState.shouldShow(account)) startGuide();
+    if (!localHardware && guideState.shouldShow(account)) startGuide();
   },
-});
+};
+const auth=localHardware?{signOut:async()=>{window.location.reload();}}:initAuth($('login-screen'),authOptions);
 
 function renderHome() {
   const state = states[snapshot.status] || states.unknown;
@@ -338,7 +349,7 @@ function renderHome() {
   const zh=store.preferences?.language==='zh';
   const name = store.profile.name;
   $('app-shell').dataset.tone = snapshot.status;
-  const healthLabel=snapshot.status==='unknown'&&readings?(zh?'已收到读数，暂无健康评分':'Readings received; health comparison unavailable'):zh?({good:'状态平稳',watch:'需要关注',alert:'请尽快就医',unknown:'等待设备读数'}[snapshot.status]||'等待设备读数'):state.label;
+  const healthLabel=snapshot.hardware&&available?(zh?'个体模式一致度（实验）':'Personal-pattern similarity (experimental)'):snapshot.status==='unknown'&&readings?(zh?'已收到读数，暂无健康评分':'Readings received; health comparison unavailable'):zh?({good:'状态平稳',watch:'需要关注',alert:'请尽快就医',unknown:'等待设备读数'}[snapshot.status]||'等待设备读数'):state.label;
   const avatarStatus=`${zh?'宠物当前状态':'Current wellness'}: ${healthLabel}${simulated?(zh?' · 模拟数据':' · simulated'):''}`;
   put('avatar-health-description',avatarStatus);
   $('account-button').title=`${zh?'设置':'Settings'} · ${avatarStatus}`;
@@ -346,10 +357,11 @@ function renderHome() {
   $('demo-button').title = activeAccount.isTest?'Test health colours and alerts':demoMode?'Simulated readings':'Device settings';
   $('demo-button').setAttribute('aria-label',activeAccount.isTest?'Choose a test health scenario':demoMode?'Choose a demo health scenario':'Device connection');
   put('wellness-score', available?snapshot.score:'—');
+  if(snapshot.hardware&&snapshot.score!==null){snapshot.status=snapshot.score<70?'watch':'good';}
   document.querySelector('.orb-score-max').hidden=!available;
   const waitingLabel=readings?(zh?'已收到读数 · 暂无健康评分':'Readings received · no health score yet'):emptyReadingLabel({connected:snapshot.connected,zh});
   $('wellness-orb').setAttribute('aria-label',available?`Wellness ${snapshot.score} out of 100${simulated?', demo':''}. ${state.label}. ${guide.orbInstruction||'Tap for details.'}`:snapshot.status==='alert'?'Urgent signs reported. Get veterinary help now. Tap for details.':`${waitingLabel}. Tap for details.`);
-  put('status-label', !available&&snapshot.status!=='alert'?waitingLabel:state.label);
+  put('status-label', snapshot.hardware&&available?(zh?'与近期观测基线比较 · 不是医学健康评分':'Compared with observed baseline · not a medical health score'):!available&&snapshot.status!=='alert'?waitingLabel:state.label);
   $('find-clinic-button').querySelector('span').textContent=zh?'查找医院':'Find a clinic';
   let actions=$('home-setup-actions');
   if(!actions){actions=document.createElement('div');actions.id='home-setup-actions';actions.className='home-setup-actions';document.querySelector('.orb-wrap').append(actions);}
@@ -369,8 +381,8 @@ function renderHome() {
 const metricSpec = [
   ['heart', 'heart', 'Heart rate', 'bpm'],
   ['temp', 'temp', 'Skin temperature', '°C'],
-  ['steps', 'steps', 'Steps today', 'steps'],
-  ['sleep', 'moon', 'Estimated sleep', 'hours'],
+  ['steps', 'steps', localHardware?'Observed step candidates':'Steps today', 'steps'],
+  ['sleep', 'moon', localHardware?'Possible sleep · IMU':'Estimated sleep', 'hours'],
 ];
 
 function renderData() {
@@ -380,20 +392,20 @@ function renderData() {
   $('refresh-button').disabled = cloud?false:!online || !available;
   $('metric-grid').innerHTML = metricSpec.map(([key, symbol, label, unit]) => {
     const recorded=Number.isFinite(snapshot[key])?recordedReadingLabel(snapshot.metricUpdatedAt?.[key],{zh:store.preferences?.language==='zh'}):'';
-    const baseline=Number.isFinite(snapshot.baseline?.[key])?`Usual ${number.format(snapshot.baseline[key])} ${unit}`:Number.isFinite(snapshot[key])?recorded?'':'No baseline yet':'No readings yet';
+    const baseline=Number.isFinite(snapshot.baseline?.[key])?`Usual ${number.format(snapshot.baseline[key])} ${unit}`:Number.isFinite(snapshot[key])?recorded?'':'No baseline yet':snapshot.hardware&&key==='heart'?'Waiting for stable pulse':snapshot.hardware&&key==='sleep'?'Wearing confirmation / observed rest needed':'No readings yet';
     return `
     <article class="metric-tile glass">${icon(symbol)}<h2>${label}</h2>
       <p class="metric-reading"><strong>${Number.isFinite(snapshot[key])?(key === 'temp' ? snapshot[key].toFixed(1) : number.format(snapshot[key])):'—'}</strong><span>${unit}</span></p>
-      <p class="metric-baseline">${[baseline,recorded].filter(Boolean).join(' · ')}</p></article>`;
+      <p class="metric-baseline">${[baseline,recorded,snapshot.hardware&&key==='heart'&&Number.isFinite(snapshot.heart)?snapshot.heartStable?'Numerically stable · accuracy unverified':'Provisional · waiting for stability':''].filter(Boolean).join(' · ')}</p></article>`;
   }).join('');
   $('goals-grid').innerHTML = [['steps', 'Daily steps', 'steps'], ['sleep', 'Estimated sleep', 'hours']].map(([key, label, unit]) => {
     const present=Number.isFinite(snapshot[key]),percent = present?Math.round(snapshot[key] / store.goals[key] * 100):null;
     return `<article class="goal-tile glass"><div class="goal-ring" role="img" aria-label="${label}, ${present?percent+'% of goal':'no readings yet'}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="42"/><circle class="fill" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="${present?Math.min(100, percent):0} 100"/></svg><strong aria-hidden="true">${present?(percent > 999 ? '999%+' : percent + '%'):'—'}</strong></div><h3>${label}</h3><p>${present?number.format(snapshot[key])+' of ':'Goal · '}${number.format(store.goals[key])} ${unit}</p></article>`;
   }).join('');
-  put('activity-value', Number.isFinite(snapshot.steps)?(snapshot.scenario?(online?'Quiet rest':'Quiet rest · last reading'):'Activity readings available'):'No activity readings yet');
+  put('activity-value', snapshot.hardware?(snapshot.connected?(snapshot.activityActive?'Active · IMU':'Low activity / still · IMU'):'Waiting for current motion'):Number.isFinite(snapshot.steps)?(snapshot.scenario?(online?'Quiet rest':'Quiet rest · last reading'):'Activity readings available'):'No activity readings yet');
   renderTrends($('trends-content'), snapshot.history);
   if(Number.isFinite(snapshot.sleep))renderSleep($('sleep-content'), snapshot.segments);else $('sleep-content').innerHTML='<p class="paw-chart-empty">No sleep readings yet</p>';
-  document.querySelector('#data-screen .screen-note').textContent=available?(simulated?snapshot.source==='test'?'Test readings · simulated data.':'Demo readings · simulated data.':'Device readings · missing measurements remain blank.'):'Readings appear after a compatible device sends data.';
+  document.querySelector('#data-screen .screen-note').textContent=available?(simulated?snapshot.source==='test'?'Test readings · simulated data.':'Demo readings · simulated data.':snapshot.hardware?'Real collar data · step and sleep candidates are not validated.':'Device readings · missing measurements remain blank.'):'Readings appear after a compatible device sends data.';
   $('alert-records').innerHTML = alerts.length
     ? [...alerts].reverse().map(alert => `<article class="alert-item"><strong>${esc(alert.title)}</strong><p>${esc(alert.date)} · ${esc(alert.detail)}</p></article>`).join('')
     : '<p class="small muted">No alerts in this session.</p>';
@@ -635,6 +647,7 @@ $('demo-button').addEventListener('click', () => {
 });
 
 function startDemo() {
+  if(localHardware){toast('Real collar mode: demo readings are disabled.');return;}
   if(activeAccount.isTest){demoMode=false;snapshot=testScenarios.select(activeAccount,'good');refreshViews();return;}
   if(activeAccount.demo!==true&&!demoMode) realContextBeforeDemo={snapshot,reportedSigns};
   demoMode=true; online=true; reportedSigns=null; alerts.length=0;
@@ -692,7 +705,7 @@ $('goals-button').addEventListener('click', () => {
 });
 
 $('refresh-button').addEventListener('click', async () => {
-  if(healthData.getState().authenticated&&!demoMode){
+  if(localHardware||healthData.getState().authenticated&&!demoMode){
     $('refresh-button').disabled=true;
     const result=await healthData.refresh();
     if(result)toast(testScenarios.active(activeAccount)?'Saved readings refreshed. Scenario preview is still active.':'Latest saved readings loaded.');
@@ -721,3 +734,9 @@ motionPreference.addEventListener('change', () => {
   document.documentElement.dataset.motion = motionPreference.matches ? 'reduced' : 'full';
   orb.setReducedMotion?.(motionPreference.matches);
 });
+
+if(localHardware){
+ document.body.classList.add('pcde-real-mode');mountHardwarePanel();
+ const badge=document.createElement('span');badge.className='pcde-local-badge';badge.textContent='真实项圈 · 本机联调 · PCDE-01';document.body.append(badge);
+ await authOptions.onLogin({id:'local-pcde-01',username:'Local hardware',name:'Local hardware',petName:'PCDE-01',role:'owner',demo:false,isTest:false});
+}

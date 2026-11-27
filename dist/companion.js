@@ -21,9 +21,10 @@ export function companionDeviceReply(text,snapshot={},name='Your pet') {
   const available=availableSensorKeys(snapshot);
   if(!available.length)return noDeviceReadings;
   const number=value=>formatNumber.format(value);
-  const disclaimer=isSimulated(snapshot)?'\n\nSimulated device readings, not a diagnosis.':'';
+  const disclaimer=snapshot.hardware?'\n\nReal module outputs; '+(snapshot.heartStable?'pulse values are numerically stable, accuracy remains unverified.':'pulse is provisional and not yet stable.'):isSimulated(snapshot)?'\n\nSimulated device readings, not a diagnosis.':'';
   if(summary)return `${name} today\n${specs.map(([key,,label,unit])=>available.includes(key)?`${label}: ${number(snapshot[key])} ${unit}`:`${label}: no reading yet`).join('\n')}${disclaimer}`;
   if(score){
+    if(snapshot.hardware)return Number.isFinite(snapshot.score)?`Experimental personal-pattern similarity: ${snapshot.score}/100. This is not a medically validated health score.`:'A personal-pattern comparison is not available yet. More confirmed-wearing observations and historical baseline days are needed.';
     const hasBaseline=sensorKeys.every(key=>finiteReading(snapshot.baseline?.[key])&&snapshot.baseline[key]>0);
     if(available.length!==sensorKeys.length||!hasBaseline||!finiteReading(snapshot.score))return 'A health score is not available yet. More readings and a personal baseline are needed.';
     const changes=[...(snapshot.deviations||[])].filter(item=>finiteReading(item.current)&&finiteReading(item.baseline)).sort((a,b)=>Number(b.impact||0)-Number(a.impact||0)).slice(0,3);
@@ -32,7 +33,7 @@ export function companionDeviceReply(text,snapshot={},name='Your pet') {
   return found.map(([key,,label,unit])=>{
     if(!available.includes(key))return `${label}: no reading yet.`;
     const baseline=finiteReading(snapshot.baseline?.[key])?`\nUsual: ${number(snapshot.baseline[key])} ${unit}`:'';
-    return `${label}: ${number(snapshot[key])} ${unit}${baseline}`;
+    return `${label}: ${number(snapshot[key])} ${unit}${baseline}${snapshot.hardware&&key==='heart'&&!snapshot.heartStable?' · provisional / waiting for stability':''}`;
   }).join('\n\n')+disclaimer;
 }
 
