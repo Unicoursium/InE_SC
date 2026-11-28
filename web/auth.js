@@ -38,7 +38,9 @@ function readRecent() {
   } catch { return []; }
 }
 
-export function initAuth(root, { onLogin, getDefaultNames = () => ({}) } = {}) {
+// sampleAccounts=false hides the synthetic Mochi test account and the demo:
+// with a real collar, every account shows only what the collar measured.
+export function initAuth(root, { onLogin, getDefaultNames = () => ({}), sampleAccounts = true } = {}) {
   const liquid=createLiquidSelection(root,[
     {id:'auth-tabs',group:'.auth-tabs',selected:'[aria-selected="true"]'},
     {id:'auth-sex',group:'.auth-sex-picker',selected:'input:checked + span',choices:'label > span'},
@@ -300,7 +302,7 @@ export function initAuth(root, { onLogin, getDefaultNames = () => ({}) } = {}) {
     root.classList.add('auth-screen');
     root.setAttribute('aria-label','Account access');
     const sessionNotice = locking ? '<p class="auth-session-notice" role="status">Preparing sign-in…</p>' : lockError ? `<div class="auth-session-notice"><p class="auth-error" role="alert">${escape(lockError)}</p><button type="button" class="auth-text-button" data-retry-lock>Retry sign-out</button></div>` : '';
-    root.innerHTML = `<div class="auth-center">${sessionNotice}${['login','signup'].includes(mode) ? tabs() : ''}${mode === 'login' ? loginContent() : mode === 'signup' ? signupContent() : mode === 'reset' ? resetContent() : verificationContent()}<div class="auth-footer">${testAccountEntry()}<button type="button" class="auth-demo" data-explore-demo>Explore demo</button></div></div>`;
+    root.innerHTML = `<div class="auth-center">${sessionNotice}${['login','signup'].includes(mode) ? tabs() : ''}${mode === 'login' ? loginContent() : mode === 'signup' ? signupContent() : mode === 'reset' ? resetContent() : verificationContent()}${sampleAccounts?`<div class="auth-footer">${testAccountEntry()}<button type="button" class="auth-demo" data-explore-demo>Explore demo</button></div>`:''}</div>`;
     root.querySelector('[data-retry-lock]')?.addEventListener('click', () => { if (!locking) ready = lockSession(); });
     root.querySelectorAll('[data-auth-mode]').forEach(button => {
       button.addEventListener('click', () => switchMode(button.dataset.authMode));
@@ -321,13 +323,13 @@ export function initAuth(root, { onLogin, getDefaultNames = () => ({}) } = {}) {
     if (mode === 'signup' && signupStep === 0) root.querySelector('[name="password"]').value = draft.password;
     root.querySelectorAll('[data-auth-account]').forEach(button => button.addEventListener('click', () => continueRecent(button.dataset.authAccount)));
     root.querySelectorAll('[data-forget-account]').forEach(button => button.addEventListener('click', () => forgetAccount(button.dataset.forgetAccount)));
-    root.querySelector('[data-test-account]').addEventListener('click', () => run(async signal => {
+    root.querySelector('[data-test-account]')?.addEventListener('click', () => run(async signal => {
       const result = await authRequest('/test-session', {}, { signal });
       if (signal.aborted) return;
       if (result.account?.isTest !== true) throw new Error('A test session could not be started. Please try again.');
       await finishLogin(result.account, false);
     }));
-    root.querySelector('[data-explore-demo]').addEventListener('click', () => run(async () => {
+    root.querySelector('[data-explore-demo]')?.addEventListener('click', () => run(async () => {
       draft = freshDraft();challenge = null;
       root.querySelectorAll('input[autocomplete="current-password"],input[autocomplete="new-password"]').forEach(input => { input.value = ''; });
       const defaults = getDefaultNames() || {};

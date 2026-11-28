@@ -5,3 +5,5 @@ export const gatewayHardware=Boolean(meta('pcde-local-token'));
 export const realHardwareMode=pagesHardware||gatewayHardware;
 // Set only by scripts/dev-local.mjs on this Mac. GitHub Pages never has it.
 export const localBackend=Boolean(meta('pcde-local-api'));
+// Real collar without a backend: no accounts, so the app opens straight away.
+export const accountless=realHardwareMode&&!localBackend;

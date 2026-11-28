@@ -1,4 +1,5 @@
 import {localHardware,createHardwareData} from './hardware-client.js';
+import {accountless} from './runtime-mode.js';
 import { readStore, saveStore, createSnapshot, createEmptySnapshot, selectAccount, assessCurrentHealth, withTestAssessment } from './model.js';
 import { isDemoAccount, hasCurrentReadings, hasHealthScore, emptyReadingLabel } from './readings-state.js';
 import { createHealthData, mergeCloudCare, cloudCare, hasAnyReadings, recordedReadingLabel } from './health-data.js';
@@ -338,10 +339,10 @@ const authOptions = {
       settings.acceptBillingReturn(intent);
       return;
     }
-    if (!localHardware && guideState.shouldShow(account)) startGuide();
+    if (!accountless && guideState.shouldShow(account)) startGuide();
   },
 };
-const auth=localHardware?{signOut:async()=>{window.location.reload();}}:initAuth($('login-screen'),authOptions);
+const auth=accountless?{signOut:async()=>{window.location.reload();}}:initAuth($('login-screen'),{...authOptions,sampleAccounts:!localHardware});
 
 function renderHome() {
   const state = states[snapshot.status] || states.unknown;
@@ -739,5 +740,5 @@ if(localHardware){
  document.body.classList.add('pcde-real-mode');
  const sleepNote = $('sleep-content')?.parentElement?.querySelector('p.small');
  if (sleepNote) sleepNote.textContent = 'Possible sleep is estimated from inactivity while the collar is worn.';
- await authOptions.onLogin({id:'local-pcde-01',username:'Local hardware',name:'Local hardware',petName:'PCDE-01',role:'owner',demo:false,isTest:false});
+ if(accountless)await authOptions.onLogin({id:'local-pcde-01',username:'Local hardware',name:'Local hardware',petName:'PCDE-01',role:'owner',demo:false,isTest:false});
 }
