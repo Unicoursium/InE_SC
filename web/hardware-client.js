@@ -15,21 +15,86 @@ export function createHardwareData({onSnapshot=()=>{},onChange=()=>{},onError=()
  return {async start(a,s){account=a;localStore=s;await refresh();timer=setInterval(refresh,1000);},stop(){clearInterval(timer);},refresh,queueSave(s){localStore=s;},flush:async()=>{},getState(){return {authenticated:false,hardware:true,wearing:current?.wearing===true,pet:localStore,devices:current?.link?.devices||[]};},createDevice:async()=>{throw Error('Create upload keys in the hosted app, then configure this gateway.');},revokeDevice:async()=>{},useCloudProfile:refresh};
 }
 export function createHardwareConnection({onChange=()=>{}}={}){
- let state={status:'idle',supported:!pagesHardware||getBrowserCollar().supported,secureContext:true,name:'PCDE-01',error:''},alive=true,generation=0;
- const listener=data=>{const status=data.link.scanning?'requesting':data.link.status==='connected'?'connected':data.link.status==='reconnecting'?'connecting':data.link.status==='connecting'?'connecting':'idle';if(state.status!==status){state={...state,status};if(alive)onChange({...state});}};
- listeners.add(listener);
- async function connect(){
-  const request=++generation;
-  state={...state,status:'requesting',error:''};onChange({...state});
-  try{if(pagesHardware){await getBrowserCollar().connect();return {...state};}await hardwareRequest('scan',{});let data;
-   for(let i=0;i<40;i++){await new Promise(resolve=>setTimeout(resolve,250));data=await hardwareRequest('state');if(!data.link.scanning&&i>1)break;}
-   if(!alive||request!==generation)return {...state};
-   if(!data.link.devices.length)throw Error(data.link.message||'PCDE-01 not found');
-   await hardwareRequest('connect',{id:data.link.devices[0].id});state={...state,status:'connecting'};onChange({...state});
-  }catch(e){state={...state,status:'error',error:'connection'};onChange({...state});window.dispatchEvent(new CustomEvent('pcde-error',{detail:e.message}));}
+ const collar = pagesHardware ? getBrowserCollar() : null;
+ let state = {status:'idle', supported:collar?.supported ?? true, secureContext:true, name:'PCDE-01', error:''};
+ let generation = 0;
+ let pending = false;
+ let alive = true;
+
+ function update(status, error = '') {
+  if (!alive || (state.status === status && state.error === error)) return;
+  state = {...state, status, error};
+  onChange({...state});
+ }
+
+ function observe({link}) {
+  if (pending) return;
+  const status = link.scanning ? 'requesting' : link.status;
+  if (status === 'disconnected' && state.error) return; // Keep a failed attempt actionable until retry.
+  update(status === 'error' ? 'error' : status, status === 'error' ? 'connection' : '');
+ }
+ listeners.add(observe);
+
+ async function connect() {
+  if (pending || !state.supported || ['connected','connecting','reconnecting'].includes(state.status)) return;
+  const request = ++generation;
+  pending = true;
+  update('requesting');
+  try {
+   if (collar) {
+    await collar.connect(); // requestDevice is called within the button's click gesture.
+    if (request === generation) update(collar.status);
+   } else {
+    await hardwareRequest('scan', {});
+    let link;
+    for (let attempt = 0; attempt < 40; attempt++) {
+     await new Promise(resolve => setTimeout(resolve, 250));
+     if (request !== generation) return;
+     ({link} = await hardwareRequest('state'));
+     if (!link.scanning && attempt > 1) break;
+    }
+    if (request !== generation) return;
+    if (link.scanning || !link.devices.length) throw Error('PCDE-01 not found');
+    await hardwareRequest('connect', {id:link.devices[0].id});
+    if (request === generation) update('connecting');
+   }
+  } catch (error) {
+   if (request === generation) {
+    if (error.name === 'NotFoundError') update('disconnected');
+    else update('error', 'connection');
+   }
+  } finally {
+   if (request === generation) pending = false;
+  }
   return {...state};
  }
- return {getState:()=>({...state}),connect,async disconnect(){generation++;await hardwareRequest('disconnect',{});state={...state,status:'disconnected'};onChange({...state});},demo(){window.dispatchEvent(new CustomEvent('pcde-error',{detail:'Real collar mode does not generate demo readings.'}));},cancelPending(){if(!['requesting','connecting'].includes(state.status))return;generation++;hardwareRequest('disconnect',{}).catch(()=>{});},destroy(){alive=false;generation++;listeners.delete(listener);}};
+
+ async function disconnect() {
+  const request = ++generation;
+  pending = true;
+  update('disconnecting');
+  try {
+   await hardwareRequest('disconnect', {});
+   if (request === generation) update('disconnected');
+  } catch {
+   if (request === generation) update('error', 'connection');
+  } finally {
+   if (request === generation) pending = false;
+  }
+ }
+
+ return {
+  getState:() => ({...state}), connect, disconnect,
+  cancelPending() {
+   if (['requesting','connecting'].includes(state.status)) void disconnect();
+  },
+  demo() {},
+  destroy() {
+   alive = false;
+   generation++;
+   listeners.delete(observe);
+  }
+ };
 }
 
 export async function downloadCollarCsv() {
