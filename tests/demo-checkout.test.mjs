@@ -5,10 +5,10 @@ import {demoProduct,demoDetails,validateDemoCheckout,createDemoReceipt,demoCheck
 const now=new Date('2026-11-15T12:00:00Z');
 
 test('demo checkout keeps the agreed hardware and annual subscription prices independent',()=>{
- assert.equal(demoProduct('pawprint-one').amount,35000);
+ assert.equal(demoProduct('pawprint-one').amount,39900);
  assert.equal(demoProduct('pawprint-plus').amount,14400);
  const first=demoProduct('pawprint-one');first.amount=1;
- assert.equal(demoProduct('pawprint-one').amount,35000);
+ assert.equal(demoProduct('pawprint-one').amount,39900);
  assert.equal(demoProduct('unrecognised'),null);
 });
 
@@ -39,7 +39,7 @@ test('wallet demonstrations use their own fields and never require card data',()
 
 test('receipts contain no card, wallet, identity or delivery data and cannot carry a supplied total',()=>{
  const receipt=createDemoReceipt('pawprint-one',{now,id:'example',...demoDetails(now),amount:1});
- assert.deepEqual(receipt,{id:'DEMO-example',product:'pawprint-one',amount:35000,currency:'cny',createdAt:'2026-11-15T12:00:00.000Z',mode:'demo'});
+ assert.deepEqual(receipt,{id:'DEMO-example',product:'pawprint-one',amount:39900,currency:'cny',createdAt:'2026-11-15T12:00:00.000Z',mode:'demo'});
  assert.throws(()=>createDemoReceipt('unknown',{now}));
  const plus=createDemoReceipt('pawprint-plus',{now,id:'plus'});assert.equal(plus.amount,14400);assert.equal(plus.mode,'demo');
 });
@@ -47,7 +47,7 @@ test('receipts contain no card, wallet, identity or delivery data and cannot car
 test('payment and success screens remain explicit demonstrations and escape entered address text',()=>{
  const values={...demoDetails(now),name:'<img onerror="alert(1)">',street:'<script>malicious</script>'};
  const payment=demoCheckoutContent({product:'pawprint-one',step:'payment',values});
- assert.match(payment,/Pay ¥350/);assert.match(payment,/Demo checkout · no real charge/);assert.match(payment,/never a real card/);
+ assert.match(payment,/Pay ¥399/);assert.match(payment,/Demo checkout · no real charge/);assert.match(payment,/never a real card/);
  assert.match(payment,/&lt;img/);assert.doesNotMatch(payment,/<script>|<img/);
  const receipt=createDemoReceipt('pawprint-plus',{now,id:'sample'});
  const success=demoCheckoutContent({product:'pawprint-plus',step:'complete',values,receipt});

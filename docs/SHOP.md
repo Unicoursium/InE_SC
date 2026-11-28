@@ -2,7 +2,7 @@
 
 ## Current interface: catalogue and simulated checkout
 
-The Shop now opens as a product catalogue. Its single compact card shows **Pawprint One at CNY 350**; opening the card reveals the larger product detail and purchase button. The catalogue layout can accept additional products later.
+The Shop now opens as a product catalogue. Its single compact card shows **Pawprint One at CNY 399**; opening the card reveals the larger product detail and purchase button. The catalogue layout can accept additional products later.
 
 All account types, including TEST and anonymous demo accounts, can use the in-app demo address and payment form. Clicking Pay ends at **Order Placed**. It does not create a real payment, shipment or subscription. Form values are not transmitted or retained. Any demo order summary is held only in memory and explicitly separated from server-verified orders.
 
@@ -12,7 +12,7 @@ The live-payment API below is retained for future use. The current purchase butt
 
 The Shop sells a physical **Pawprint One** separately from the Plus subscription. Its header entry appears immediately left of Device. A hardware order does not activate Plus, connect a device or claim that a product has shipped.
 
-The retained live implementation uses Stripe's HTTPS API directly. No merchant credentials, live price object, shipping coverage or shipping charge have been configured, so these backend endpoints still reject real purchases until configured. The prototype's user-requested CNY 350 price is independent of that backend. Redirect parameters never establish real paid status.
+The retained live implementation uses Stripe's HTTPS API directly. No merchant credentials, live price object, shipping coverage or shipping charge have been configured, so these backend endpoints still reject real purchases until configured. The prototype's user-requested CNY 399 price is independent of that backend. Redirect parameters never establish real paid status.
 
 ## Merchant configuration
 

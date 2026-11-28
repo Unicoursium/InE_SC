@@ -2,7 +2,7 @@ import {appFetch} from './api-fetch.js';
 import {mountDeviceViewer} from './device-viewer.js';
 import {installSwipeDismiss} from './settings-gestures.js';
 import {checkoutDestination} from './billing.js';
-import {openDemoCheckout} from './demo-checkout.js';
+import {demoProduct, formatDemoPrice, openDemoCheckout} from './demo-checkout.js';
 
 const productId='pawprint-one';
 const canBuy=account=>Boolean(account?.id&&account.demo!==true&&account.isTest!==true);
@@ -109,7 +109,9 @@ export function shopContent(state={}, {language='en',account=null}={}){
 
 // The public shopping experience is deliberately simulated. The legacy server
 // client above is retained for reading old payment returns, never for these CTAs.
-export const demoShopProducts=Object.freeze([{id:productId,name:'Pawprint One',amount:35000,currency:'cny'}]);
+const {name, amount, currency} = demoProduct(productId);
+const collar = Object.freeze({id:productId, name, amount, currency});
+export const demoShopProducts = Object.freeze([collar]);
 const catalogCopy={
  en:{products:'Our products',count:'1 product',intro:'Thoughtful hardware for their everyday.',category:'Pet health monitor',view:'View Pawprint One',details:'Product details',back:'Back to products',demo:'Demo checkout · no real charge',checkout:'Choose a payment method and address at checkout.',orders:'Demo orders',placed:'Order Placed',demoOrder:'Demo order · no charge or delivery',legacy:'Previous payment status',none:'No payment has been confirmed.',cancelled:'Checkout was closed. No new payment is confirmed.',once:'One-time purchase'},
  zh:{products:'我们的产品',count:'1 件商品',intro:'为它的日常而设计的硬件。',category:'宠物健康监测设备',view:'查看 Pawprint One',details:'商品详情',back:'返回商品列表',demo:'模拟结账 · 不会真实扣款',checkout:'在结账页选择付款方式并填写地址。',orders:'模拟订单',placed:'Order Placed · 已下单',demoOrder:'模拟订单 · 不会扣款或发货',legacy:'此前的付款状态',none:'暂未确认付款。',cancelled:'已关闭结账页，未确认新的付款。',once:'一次性购买'}
@@ -121,9 +123,9 @@ export function createDemoShopState({getAccount=()=>null}={}){
  function sync(){const next=accountKey(getAccount());if(next!==identity){identity=next;view='catalog';orders=[];}return identity;}
  function getState(){sync();return {identity,view,orders:orders.map(order=>({...order}))};}
  function selectProduct(id){sync();view=id===productId?'detail':'catalog';return getState();}
- function complete(receipt,expectedIdentity=identity){sync();if(identity!==expectedIdentity||receipt?.mode!=='demo'||receipt.product!==productId||receipt.amount!==35000||receipt.currency?.toLowerCase()!=='cny'||typeof receipt.id!=='string'||!Number.isFinite(Date.parse(receipt.createdAt)))return false;
+ function complete(receipt,expectedIdentity=identity){sync();if(identity!==expectedIdentity||receipt?.mode!=='demo'||receipt.product!==productId||receipt.amount!==collar.amount||receipt.currency?.toLowerCase()!==collar.currency||typeof receipt.id!=='string'||!Number.isFinite(Date.parse(receipt.createdAt)))return false;
   if(orders.some(order=>order.id===receipt.id))return false;
-  orders=[{id:receipt.id.slice(0,100),product:productId,amount:35000,currency:'cny',createdAt:receipt.createdAt,mode:'demo'},...orders].slice(0,10);return true;
+  orders=[{id:receipt.id.slice(0,100),product:productId,amount:receipt.amount,currency:collar.currency,createdAt:receipt.createdAt,mode:'demo'},...orders].slice(0,10);return true;
  }
  function reset(){identity=accountKey(getAccount());view='catalog';orders=[];}
  return {getState,selectProduct,complete,reset};
@@ -131,8 +133,9 @@ export function createDemoShopState({getAccount=()=>null}={}){
 
 export function demoShopContent(state={}, {language='en',legacyState=null}={}){
  const zh=language==='zh',t=copy[zh?'zh':'en'],c=catalogCopy[zh?'zh':'en'],detail=state.view==='detail';
- const price=zh?'¥350':'CN¥350';
- const orderHTML=state.orders?.length?`<section class="shop-orders shop-demo-orders" aria-labelledby="shop-demo-orders-title"><h2 id="shop-demo-orders-title">${c.orders}</h2>${state.orders.map(order=>`<article class="shop-order glass"><div><h3>Pawprint One</h3><span class="shop-order-state is-paid">${c.placed}</span></div><p><span>${c.demoOrder}</span><strong>${price}</strong></p><small>#${esc(order.id.slice(-10))}</small></article>`).join('')}</section>`:'';
+ const displayPrice = amount => (zh ? '' : 'CN') + formatDemoPrice(amount);
+ const price = displayPrice(collar.amount);
+ const orderHTML=state.orders?.length?`<section class="shop-orders shop-demo-orders" aria-labelledby="shop-demo-orders-title"><h2 id="shop-demo-orders-title">${c.orders}</h2>${state.orders.map(order=>`<article class="shop-order glass"><div><h3>Pawprint One</h3><span class="shop-order-state is-paid">${c.placed}</span></div><p><span>${c.demoOrder}</span><strong>${displayPrice(order.amount)}</strong></p><small>#${esc(order.id.slice(-10))}</small></article>`).join('')}</section>`:'';
  const legacyHTML=legacyState?.returnIntent?`<section class="shop-return-note" role="status"><p>${c.legacy}</p>${legacyState.loading?`<p>${t.checking}</p>`:legacyState.orders?.length?legacyState.orders.map(order=>`<p>${t[order.status]||t.pending} · ${esc(formatShopPrice(order,language)||'')}</p>`).join(''):`<p>${legacyState.returnIntent==='cancelled'?c.cancelled:c.none}</p>`}</section>`:'';
  const header=`<header class="shop-topbar">${detail?`<button type="button" class="round-button glass shop-detail-back" data-shop-products aria-label="${c.back}">${icon('arrow-right')}</button>`:'<span aria-hidden="true"></span>'}<h1>${detail?c.details:t.shop}</h1><button type="button" class="round-button glass" data-shop-close aria-label="${t.close}">${icon('close')}</button></header>`;
  if(!detail)return `${header}<div class="shop-scroll shop-catalog-scroll"><section class="shop-catalog" aria-labelledby="shop-catalog-title"><div class="shop-catalog-heading"><h2 id="shop-catalog-title">${c.products}</h2><span>${c.count}</span></div><p class="shop-catalog-intro">${c.intro}</p><div class="shop-product-grid">${demoShopProducts.map(product=>`<button type="button" class="shop-product-card glass" data-shop-product="${product.id}" aria-label="${c.view} · ${price}"><span class="shop-card-visual">${productThumbnail()}</span><span class="shop-card-name">${product.name}</span><span class="shop-card-category">${c.category}</span><span class="shop-card-bottom"><strong>${price}</strong><span class="shop-card-arrow">${icon('arrow-right')}</span></span></button>`).join('')}</div></section>${orderHTML}${legacyHTML}</div>`;
