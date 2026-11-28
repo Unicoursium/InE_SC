@@ -35,8 +35,8 @@ npm run dev
 
 1. PCDE-01 保持供电并运行本项目所兼容的 BLE v1 固件。
 2. 使用支持 Web Bluetooth 的 Chrome／Edge，打开 HTTPS Pages 地址或本机预览。
-3. Activity → 扫描并连接项圈 → 在浏览器选择器中选择 PCDE-01。
-4. 桌面测试不要勾选狗狗佩戴确认。没有有效结果时显示空缺，不使用 Demo 数值补齐。
+3. Device → Connect，在设备选择器中选择 PCDE-01。
+4. 在 Device 的连接详情里可确认狗狗佩戴，Settings → Privacy 可导出项圈 CSV。桌面测试不要勾选狗狗佩戴确认。没有有效结果时显示空缺，不使用 Demo 数值补齐。
 
 网页每秒读取汇总；PPG 模块约每四秒更新一次读取。首次连接需要用户操作浏览器蓝牙选择器。Safari、部分 iPhone 和内嵌浏览器可能不支持此 API，页面会明确说明。
 
