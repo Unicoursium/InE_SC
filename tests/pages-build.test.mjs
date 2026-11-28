@@ -17,5 +17,5 @@ test('Pages builds only static source, keeps relative paths and excludes backend
  }finally{await rm(root,{recursive:true,force:true});}
 });
 test('Pages deployment uses only the generated static artifact',async()=>{
- const workflow=await readFile(new URL('../.github/workflows/pages.yml',import.meta.url),'utf8');assert.match(workflow,/branches: \[main\]/);assert.match(workflow,/npm test/);assert.match(workflow,/path: dist\/pages/);assert.match(workflow,/actions\/deploy-pages@v4/);
+ const workflow=await readFile(new URL('../.github/workflows/pages.yml',import.meta.url),'utf8');assert.match(workflow,/branches: \[main\]/);assert.match(workflow,/npm test/);assert.match(workflow,/path: dist\/pages/);assert.match(workflow,/deploy:\s+needs: build/);assert.match(workflow,/actions\/deploy-pages@v\d+/);
 });
