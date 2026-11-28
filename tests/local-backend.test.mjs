@@ -54,7 +54,7 @@ test('local accounts: sign up with a local verification code, then use AI only w
  let handler;const server=http.createServer((req,res)=>handler(req,res));
  await new Promise(done=>server.listen(0,'127.0.0.1',done));
  const port=server.address().port,base=`http://127.0.0.1:${port}`;
- handler=createLocalHandler({output:root,env,worker:createWorker({fetchImpl:mailbox.fetch}),port,mailbox});
+ handler=createLocalHandler({output:root,env,worker:createWorker({fetchImpl:mailbox.fetch}),port,mailbox,seeds:()=>({local_owner:{version:3,profile:{breed:'Dachshund'}}})});
  const post=(path,body,cookie)=>fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:base,...(cookie?{Cookie:cookie}:{})},body:JSON.stringify(body)});
  try{
   const status=await (await fetch(`${base}/api/auth/status`)).json();
@@ -78,6 +78,8 @@ test('local accounts: sign up with a local verification code, then use AI only w
   assert.equal(openAICalls.length,1);assert.equal(openAICalls[0].auth,'Bearer test-key');
   const login=await post('/api/auth/login',{identifier:'local_owner',password,remember:false});
   assert.equal(login.status,200);
+  assert.deepEqual(await (await fetch(`${base}/__local__/profile-seed`,{headers:{Cookie:cookie}})).json(),{version:3,profile:{breed:'Dachshund'}});
+  assert.deepEqual(await (await fetch(`${base}/__local__/profile-seed`)).json(),{profile:null});
  }finally{server.closeAllConnections();await new Promise(done=>server.close(done));db.close();await rm(root,{recursive:true,force:true});}
 });
 

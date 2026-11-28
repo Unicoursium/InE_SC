@@ -1,5 +1,6 @@
 import {localHardware,createHardwareData} from './hardware-client.js';
 import {accountless} from './runtime-mode.js';
+import {localProfileSeed} from './local-seed.js';
 import { readStore, saveStore, createSnapshot, createEmptySnapshot, selectAccount, assessCurrentHealth, withTestAssessment } from './model.js';
 import { isDemoAccount, hasCurrentReadings, hasHealthScore, emptyReadingLabel } from './readings-state.js';
 import { createHealthData, mergeCloudCare, cloudCare, hasAnyReadings, recordedReadingLabel } from './health-data.js';
@@ -312,7 +313,8 @@ const authOptions = {
     selectAccount(account);
     store=readStore();
     companion.setAccount(account);
-    const profile = account.isTest ? { ...store.profile, breed:store.profile.breed === 'Not recorded' ? 'Golden retriever' : store.profile.breed, weight:store.profile.weight || 28.5 } : store.profile;
+    const seeded = await localProfileSeed(account);
+    const profile = account.isTest ? { ...store.profile, breed:store.profile.breed === 'Not recorded' ? 'Golden retriever' : store.profile.breed, weight:store.profile.weight || 28.5 } : seeded ? { ...store.profile, ...seeded } : store.profile;
     persist({ ...store, profile, ...(account.isTest?{preferences:{...store.preferences,backgroundMode:'neutral',pawPattern:true}}:{}), [account.role === 'vet' ? 'doctorName' : 'ownerName']: account.name });
     await healthData.start(account,store,{signal});
     if(signal.aborted)return;

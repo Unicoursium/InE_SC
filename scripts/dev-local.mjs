@@ -92,7 +92,7 @@ export function loadLocalEnv(file){
  return Object.fromEntries(envKeys.filter(key=>parsed[key]?.trim()).map(key=>[key,parsed[key].trim()]));
 }
 
-export function createLocalHandler({output,env={},worker=createWorker(),port,mailbox}){
+export function createLocalHandler({output,env={},worker=createWorker(),port,mailbox,seeds}){
  const hosts=new Set([`127.0.0.1:${port}`,`localhost:${port}`]);
  async function api(req,res){
   const chunks=[];let size=0;
@@ -114,6 +114,13 @@ export function createLocalHandler({output,env={},worker=createWorker(),port,mai
    if(!hosts.has(req.headers.host)){res.writeHead(421,{'Content-Type':'text/plain'});res.end('Open this preview at 127.0.0.1.');return;}
    const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
    if(pathname.startsWith('/api/'))return await api(req,res);
+   if(pathname==='/__local__/profile-seed'){
+    // Prepared profile for the signed-in account only, matched by username.
+    const status=await worker.fetch(new Request(`http://${req.headers.host}/api/auth/status`,{headers:{cookie:req.headers.cookie||''}}),env);
+    const username=(await status.json().catch(()=>null))?.session?.username;
+    const seed=typeof username==='string'?seeds?.()?.[username.toLowerCase()]:null;
+    res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(seed?{version:seed.version,profile:seed.profile}:{profile:null}));return;
+   }
    if(pathname==='/__local__/mail'&&mailbox){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});res.end(mailPage(mailbox.messages));return;}
    if(pathname==='/'||pathname==='/InE_SC'){res.writeHead(302,{Location:base});res.end();return;}
    if(!pathname.startsWith(base))throw Error('Not found');
@@ -135,7 +142,10 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   AUTH_SECRET:localSecret(join(data,'local-auth-secret')),
   RESEND_API_KEY:'local-mailbox',AUTH_EMAIL_FROM:'PawPrint <local@localhost.invalid>'};
  const worker=createWorker({fetchImpl:mailbox.fetch});
- http.createServer(createLocalHandler({output,env,worker,port,mailbox})).listen(port,'127.0.0.1',()=>{
+ // Optional, ignored by git: {"username":{"version":1,"profile":{name,breed,birthday,weight,sex,photo}}}
+ const seedFile=join(data,'local-profile-seeds.json');
+ const seeds=()=>{try{return JSON.parse(readFileSync(seedFile,'utf8'));}catch{return {};}};
+ http.createServer(createLocalHandler({output,env,worker,port,mailbox,seeds})).listen(port,'127.0.0.1',()=>{
   console.log(`Local app + API: http://127.0.0.1:${port}${base}`);
   console.log(`Verification codes: http://127.0.0.1:${port}/__local__/mail`);
   console.log(`Clinic search: on. Accounts: local SQLite. AI: ${env.OPENAI_API_KEY?'key loaded from .env':'off (set OPENAI_API_KEY in .env)'}.`);
