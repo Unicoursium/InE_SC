@@ -44,7 +44,7 @@ npm run dev
 
 ## 自动部署与提交
 
-每个完整改动先做本地 commit，再 push 到 `main`。GitHub Actions 自动运行测试、构建 `dist/pages/` 并部署 Pages。仓库的 Pages 发布源应为 **GitHub Actions**。
+每个完整改动先做本地 commit。收到明确的 GitHub 同步要求后，再 push 到 `main`。GitHub Actions 自动运行测试、构建 `dist/pages/` 并部署 Pages。仓库的 Pages 发布源应为 **GitHub Actions**。
 
 ```sh
 git add <修改的文件>
