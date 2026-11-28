@@ -35,3 +35,6 @@ local-validation/
 # Generated static Pages artifact
 dist/pages/
 web/server/
+
+# Local editor/agent launch settings
+.claude/

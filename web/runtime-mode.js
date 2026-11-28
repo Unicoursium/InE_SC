@@ -1,4 +1,7 @@
-export const pagesHardware=typeof document!=='undefined'&&document.querySelector?.('meta[name="pcde-pages"]')?.content==='hardware';
+const meta=name=>typeof document!=='undefined'?document.querySelector?.(`meta[name="${name}"]`):null;
+export const pagesHardware=meta('pcde-pages')?.content==='hardware';
 // Local browser profile, not a substitute for server authentication.
-export const gatewayHardware=typeof document!=='undefined'&&Boolean(document.querySelector?.('meta[name="pcde-local-token"]'));
+export const gatewayHardware=Boolean(meta('pcde-local-token'));
 export const realHardwareMode=pagesHardware||gatewayHardware;
+// Set only by scripts/dev-local.mjs on this Mac. GitHub Pages never has it.
+export const localBackend=Boolean(meta('pcde-local-api'));

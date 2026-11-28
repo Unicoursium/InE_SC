@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/preview-pages.mjs",
+    "dev:local": "node scripts/dev-local.mjs",
     "dev:cloud": "node scripts/dev-server.mjs",
     "build": "node scripts/build-pages.mjs",
     "build:pages": "node scripts/build-pages.mjs",
