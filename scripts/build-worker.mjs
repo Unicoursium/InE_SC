@@ -12,10 +12,9 @@ const marker = '/*__PAWPRINT_STATIC_ASSETS__*/ {}';
 
 // Static source files currently live in web/. Preserve them, and do not embed
 // generated server output, the hosting manifest, dotfiles, or source maps.
-// hardware: the deployed app talks to the real collar over browser Bluetooth
-// and to this Worker for accounts, AI and clinic search (same marks the Pages
-// build and the local preview add).
-export async function buildWorker(projectRoot, { hardware = false } = {}) {
+// apiOnly: embed no web files. Used when the web app is served elsewhere
+// (GitHub Pages) and this Worker only answers /api/.
+export async function buildWorker(projectRoot, { apiOnly = false } = {}) {
   const root = resolve(projectRoot);
   const assetRoot = join(root, 'web');
   const assets = {};
@@ -34,18 +33,9 @@ export async function buildWorker(projectRoot, { hardware = false } = {}) {
       assets['/' + relative(assetRoot, path).split('\\').join('/')] = { type, base64: bytes.toString('base64') };
     }
   }
-  await walk(assetRoot);
-  if (!assets['/index.html']) throw new Error('web/index.html is required.');
-  if (hardware) {
-    const html = Buffer.from(assets['/index.html'].base64, 'base64').toString('utf8');
-    if (!/<head(?:\s[^>]*)?>/i.test(html)) throw new Error('web/index.html must contain a head element.');
-    // Showcase account listed under "Recent" on a first visit. Identity only:
-    // the password is still required and is never part of the build.
-    const showcase = JSON.parse(await readFile(join(root, 'scripts/cloud-showcase.json'), 'utf8').catch(() => 'null'));
-    const escapeAttribute = text => text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const marks = '\n  <meta name="pcde-pages" content="hardware">\n  <meta name="pcde-backend" content="1">'
-      + (showcase ? `\n  <meta name="pcde-showcase-account" content="${escapeAttribute(JSON.stringify(showcase))}">` : '');
-    assets['/index.html'].base64 = Buffer.from(html.replace(/<head(?:\s[^>]*)?>/i, match => match + marks)).toString('base64');
+  if (!apiOnly) {
+    await walk(assetRoot);
+    if (!assets['/index.html']) throw new Error('web/index.html is required.');
   }
   const workerSource = await readFile(join(root, 'worker/index.js'), 'utf8');
   if (workerSource.split(marker).length !== 2) throw new Error('Worker asset placeholder must appear exactly once.');
@@ -88,6 +78,6 @@ export async function buildWorker(projectRoot, { hardware = false } = {}) {
 const invoked = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (invoked) {
   const root = dirname(dirname(fileURLToPath(import.meta.url)));
-  const result = await buildWorker(root, { hardware: process.argv.includes('--hardware') });
+  const result = await buildWorker(root, { apiOnly: process.argv.includes('--api-only') });
   console.log(`Worker built: ${result.assets} embedded assets, ${result.bytes.toLocaleString('en-US')} bytes.`);
 }

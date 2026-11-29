@@ -44,7 +44,7 @@ npm run dev:local
 - **预置资料（可选）**：`data/local-profile-seeds.json`（已被 git 忽略）可按用户名给账号预置宠物资料和头像，登录时每个浏览器套用一次，之后在 App 里的修改会保留。只含主人填写的资料，不含读数或病历。
 - **Find a Clinic**：使用公开的 OpenStreetMap 服务，不需要密钥。
 - **AI 对话、语音转写、病历扫描**：登录后可用，需要在项目根目录的 `.env` 中填写 `OPENAI_API_KEY`（已被 git 忽略）。密钥只在本机服务端使用，不会进入网页或 Pages 产物。
-- 服务只监听 127.0.0.1。支付仍是模拟结账。GitHub Pages 线上版不受影响，仍是免登录的纯静态版。
+- 服务只监听 127.0.0.1。支付仍是模拟结账。本机预览不会连到线上后端。GitHub Pages 线上版的账号、AI 与诊所检索由 Cloudflare 上的后端提供，见 [部署说明](docs/DEPLOYMENT.md)。
 
 ## 连接项圈
 

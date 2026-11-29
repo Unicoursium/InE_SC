@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {showcaseAccount} from '../web/runtime-mode.js';
 import {buildWorker} from '../scripts/build-worker.mjs';
+import {buildPages} from '../scripts/build-pages.mjs';
 
 const meta=content=>name=>name==='pcde-showcase-account'?{content}:null;
 
@@ -16,17 +17,19 @@ test('showcase account is read only from a well-formed mark',()=>{
  assert.deepEqual(showcaseAccount(meta('{"id":"0123456789abcdef0123456789abcdef","username":"Paopao","email":"p@example.test","password":"x"}')),{id:'0123456789abcdef0123456789abcdef',username:'Paopao',email:'p@example.test'});
 });
 
-test('cloud build marks the page as real hardware with a backend and lists the showcase account; the plain build does not',async()=>{
+test('Pages build with a backend names its origin and the showcase account; without one it stays static; the Worker can be built API-only',async()=>{
  const source=fileURLToPath(new URL('..',import.meta.url)),root=await mkdtemp(join(tmpdir(),'pcde-cloud-'));
  try{
-  await mkdir(join(root,'web'));await mkdir(join(root,'scripts'));await cp(join(source,'worker'),join(root,'worker'),{recursive:true});
+  await mkdir(join(root,'web'));await cp(join(source,'worker'),join(root,'worker'),{recursive:true});
   await writeFile(join(root,'web/index.html'),'<!doctype html><html><head><title>Pawprint</title></head></html>');
-  await writeFile(join(root,'scripts/cloud-showcase.json'),'{"id":"0123456789abcdef0123456789abcdef","username":"Pao\\"pao","email":"p@example.test"}');
-  const page=async()=>Buffer.from((await readFile(join(root,'dist/server/index.js'),'utf8')).match(/"\/index\.html":\{"type":"[^"]+","base64":"([^"]+)"/)[1],'base64').toString();
-  await buildWorker(root);assert.doesNotMatch(await page(),/pcde-/);
-  await buildWorker(root,{hardware:true});const html=await page();
-  assert.match(html,/<meta name="pcde-pages" content="hardware">/);assert.match(html,/<meta name="pcde-backend" content="1">/);
+  const page=()=>readFile(join(root,'dist/pages/index.html'),'utf8');
+  await buildPages(root);assert.doesNotMatch(await page(),/pcde-backend|pcde-showcase/);
+  await buildPages(root,{backend:{apiBase:'https://api.example.test',showcase:{id:'0123456789abcdef0123456789abcdef',username:'Pao"pao',email:'p@example.test'}}});
+  const html=await page();
+  assert.match(html,/<meta name="pcde-pages" content="hardware">/);assert.match(html,/<meta name="pcde-backend" content="https:\/\/api\.example\.test">/);
   assert.match(html,/name="pcde-showcase-account" content="\{&quot;id&quot;:&quot;0123456789abcdef0123456789abcdef&quot;,&quot;username&quot;:&quot;Pao\\&quot;pao&quot;/);
+  await assert.rejects(buildPages(root,{backend:{apiBase:'http://insecure.example.test'}}),/https origin/);
+  assert.equal((await buildWorker(root,{apiOnly:true})).assets,0);assert.equal((await buildWorker(root)).assets,1);
  }finally{await rm(root,{recursive:true,force:true});}
 });
 
@@ -51,5 +54,30 @@ test('showcase entry opens only the one account the deployment names, and is off
   const cookie=entered.headers.getSetCookie().map(line=>line.split(';')[0]).join('; ');
   const status=await (await worker.fetch(new Request(base+'/api/auth/status',{headers:{Cookie:cookie}}),open)).json();
   assert.equal(status.session.id,ids[0]);
+ }finally{db.close();await rm(root,{recursive:true,force:true});}
+});
+
+test('split deployment: only the named frontend origin is admitted, with credentials and site-scoped cookies',async()=>{
+ const {createLocalDatabase,createLocalMailbox}=await import('../scripts/dev-local.mjs'),{createWorker}=await import('../worker/index.js');
+ const root=await mkdtemp(join(tmpdir(),'pcde-split-')),mailbox=createLocalMailbox(),api='https://api.example.test',front='https://front.example.test';
+ const db=createLocalDatabase(join(root,'app.sqlite3'),fileURLToPath(new URL('../drizzle',import.meta.url)));
+ const env={AUTH_DB:db,AUTH_SECRET:'s'.repeat(40),RESEND_API_KEY:'x',AUTH_EMAIL_FROM:'P <p@localhost.invalid>',FRONTEND_ORIGIN:front,FRONTEND_URL:front+'/app/'},worker=createWorker({fetchImpl:mailbox.fetch});
+ const send=(path,{method='POST',origin=front,body,cookie}={})=>worker.fetch(new Request(api+path,{method,headers:{...(body?{'Content-Type':'application/json'}:{}),...(origin?{Origin:origin,'Sec-Fetch-Site':'cross-site'}:{}),...(cookie?{Cookie:cookie}:{})},body:body?JSON.stringify(body):undefined}),env);
+ try{
+  const home=await send('/',{method:'GET',origin:null});assert.equal(home.status,302);assert.equal(home.headers.get('location'),front+'/app/');
+  const preflight=await worker.fetch(new Request(api+'/api/auth/login',{method:'OPTIONS',headers:{Origin:front,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'content-type'}}),env);
+  assert.equal(preflight.status,204);assert.equal(preflight.headers.get('access-control-allow-origin'),front);assert.equal(preflight.headers.get('access-control-allow-credentials'),'true');
+  const started=await send('/api/auth/signup/start',{body:{username:'split_owner',email:'split@example.test',petName:'Biscuit',petBirthday:'2022-05-01',petSex:'female',password:'correct horse battery'}});
+  assert.equal(started.status,200);assert.equal(started.headers.get('access-control-allow-origin'),front);
+  const verified=await send('/api/auth/signup/verify',{body:{challengeId:(await started.json()).challengeId,code:mailbox.messages[0].text.match(/\b(\d{6})\b/)[1],remember:true}});
+  assert.equal(verified.status,200);
+  const cookies=verified.headers.getSetCookie();assert.ok(cookies.length);
+  for(const cookie of cookies){assert.match(cookie,/SameSite=None; Partitioned/);assert.match(cookie,/Secure/);assert.doesNotMatch(cookie,/SameSite=Lax/);}
+  const cookie=cookies.map(line=>line.split(';')[0]).join('; ');
+  const status=await send('/api/auth/status',{method:'GET',cookie});assert.equal((await status.json()).session.username,'split_owner');
+  const foreign=await send('/api/auth/login',{origin:'https://evil.example.test',body:{identifier:'split_owner',password:'correct horse battery',remember:false}});
+  assert.equal(foreign.status,403);assert.equal(foreign.headers.get('access-control-allow-origin'),null);
+  const unset=await worker.fetch(new Request(api+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json',Origin:front,'Sec-Fetch-Site':'cross-site'},body:JSON.stringify({identifier:'split_owner',password:'correct horse battery',remember:false})}),{...env,FRONTEND_ORIGIN:undefined});
+  assert.equal(unset.status,403);
  }finally{db.close();await rm(root,{recursive:true,force:true});}
 });

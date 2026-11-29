@@ -9,7 +9,7 @@
     "build": "node scripts/build-pages.mjs",
     "build:pages": "node scripts/build-pages.mjs",
     "build:worker": "node scripts/build-worker.mjs",
-    "build:cloud": "node scripts/build-worker.mjs --hardware",
+    "build:cloud": "node scripts/build-worker.mjs --api-only",
     "test": "node --test tests/*.test.mjs"
   },
   "engines": {

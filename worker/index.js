@@ -607,6 +607,40 @@ function createVetLookup(fetchImpl, now) {
   };
 }
 
+// Optional split deployment: the web app is served from another origin (GitHub
+// Pages) and only /api/ lives here. FRONTEND_ORIGIN names that single origin.
+// Its requests are checked here, then handed on in same-origin form so every
+// existing origin check keeps working unchanged; no other origin is admitted.
+function frontendOrigin(env) {
+  const value = typeof env.FRONTEND_ORIGIN === 'string' ? env.FRONTEND_ORIGIN.trim() : '';
+  try { const url = new URL(value); return url.protocol === 'https:' && url.origin === value ? value : ''; } catch { return ''; }
+}
+async function crossOrigin(request, env, handle) {
+  const frontend = frontendOrigin(env);
+  if (!frontend) return handle(request, env);
+  const url = new URL(request.url);
+  if (!url.pathname.startsWith('/api/')) {
+    const home = typeof env.FRONTEND_URL === 'string' && env.FRONTEND_URL.startsWith(frontend + '/') ? env.FRONTEND_URL : frontend + '/';
+    return new Response(null, { status: 302, headers: { Location: home, 'Cache-Control': 'no-store' } });
+  }
+  if (request.headers.get('origin') !== frontend) return handle(request, env);
+  const cors = { 'Access-Control-Allow-Origin': frontend, 'Access-Control-Allow-Credentials': 'true', Vary: 'Origin' };
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: { ...cors, 'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS', 'Access-Control-Allow-Headers': request.headers.get('access-control-request-headers') || 'Content-Type', 'Access-Control-Max-Age': '600' } });
+  }
+  const headers = new Headers(request.headers);
+  headers.set('origin', url.origin); headers.set('sec-fetch-site', 'same-origin');
+  const hasBody = !['GET', 'HEAD'].includes(request.method);
+  const inner = await handle(new Request(request.url, { method: request.method, headers, body: hasBody ? await request.arrayBuffer() : undefined }), env);
+  const response = new Response(inner.body, inner);
+  for (const [name, value] of Object.entries(cors)) response.headers.set(name, value);
+  // The app's page is on another site, so its session cookies must be allowed
+  // there; Partitioned keeps them tied to that one site.
+  const cookies = inner.headers.getSetCookie();
+  if (cookies.length) { response.headers.delete('Set-Cookie'); for (const cookie of cookies) response.headers.append('Set-Cookie', cookie.replace('SameSite=Lax', 'SameSite=None; Partitioned')); }
+  return response;
+}
+
 export function createWorker({ assets = STATIC_ASSETS, fetchImpl = (...args) => fetch(...args), now = Date.now } = {}) {
   const consume = createLimiter(now);
   const nearbyVets = createVetLookup(fetchImpl,now);
@@ -614,7 +648,7 @@ export function createWorker({ assets = STATIC_ASSETS, fetchImpl = (...args) => 
   const healthData = createHealthDataHandler({getAccountId:verifiedAccountId,now});
   const shop = createShopHandler({getAccountId:verifiedAccountId,fetchImpl,now});
   const billing = createBillingHandler({getAccountId:verifiedAccountId,fetchImpl,now,onVerifiedEvent:(event,env)=>shop.handleVerifiedEvent(event,env)});
-  return {
+  const api = {
     async fetch(request, env = {}) {
       const path = new URL(request.url).pathname;
       try {
@@ -646,6 +680,7 @@ export function createWorker({ assets = STATIC_ASSETS, fetchImpl = (...args) => 
       }
     },
   };
+  return { fetch: (request, env = {}) => crossOrigin(request, env, api.fetch) };
 }
 
 export default createWorker();
