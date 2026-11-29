@@ -1,4 +1,5 @@
-// Account-scoped completion survives sign-out; test accounts deliberately bypass it.
+// Account-scoped completion survives sign-out; test and showcase accounts
+// (isTest / alwaysOnboard) deliberately bypass it and replay the tour each login.
 export function createOnboardingState({ storage, completeRemote = async () => {} } = {}) {
   const completed = new Set();
   const pending = new Map();
@@ -14,7 +15,7 @@ export function createOnboardingState({ storage, completeRemote = async () => {}
   }
   function sync(account) {
     const id = key(account);
-    if (!id || account.demo || account.isTest || account.onboardingCompleted) return Promise.resolve();
+    if (!id || account.demo || account.isTest || account.alwaysOnboard || account.onboardingCompleted) return Promise.resolve();
     if (pending.has(id)) return pending.get(id);
     // Capture identity before the request so a later account switch cannot mark another account.
     const request = Promise.resolve().then(() => completeRemote(id)).catch(() => {}).finally(() => pending.delete(id));
@@ -22,7 +23,7 @@ export function createOnboardingState({ storage, completeRemote = async () => {}
     return request;
   }
   function shouldShow(account) {
-    if (account?.isTest) return true;
+    if (account?.isTest || account?.alwaysOnboard) return true;
     const id = key(account);
     if (!id) return false;
     if (account.onboardingCompleted) { remember(id); return false; }
@@ -30,7 +31,7 @@ export function createOnboardingState({ storage, completeRemote = async () => {}
     return true;
   }
   function finish(account) {
-    if (account?.isTest) return Promise.resolve();
+    if (account?.isTest || account?.alwaysOnboard) return Promise.resolve();
     const id = key(account);
     if (!id) return Promise.resolve();
     remember(id);

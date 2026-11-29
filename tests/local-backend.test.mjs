@@ -78,7 +78,7 @@ test('local accounts: sign up with a local verification code, then use AI only w
   assert.equal(openAICalls.length,1);assert.equal(openAICalls[0].auth,'Bearer test-key');
   const login=await post('/api/auth/login',{identifier:'local_owner',password,remember:false});
   assert.equal(login.status,200);
-  assert.deepEqual(await (await fetch(`${base}/__local__/profile-seed`,{headers:{Cookie:cookie}})).json(),{version:3,profile:{breed:'Dachshund'}});
+  assert.deepEqual(await (await fetch(`${base}/__local__/profile-seed`,{headers:{Cookie:cookie}})).json(),{version:3,profile:{breed:'Dachshund'},alwaysOnboard:false});
   assert.deepEqual(await (await fetch(`${base}/__local__/profile-seed`)).json(),{profile:null});
  }finally{server.closeAllConnections();await new Promise(done=>server.close(done));db.close();await rm(root,{recursive:true,force:true});}
 });

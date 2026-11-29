@@ -119,7 +119,7 @@ export function createLocalHandler({output,env={},worker=createWorker(),port,mai
     const status=await worker.fetch(new Request(`http://${req.headers.host}/api/auth/status`,{headers:{cookie:req.headers.cookie||''}}),env);
     const username=(await status.json().catch(()=>null))?.session?.username;
     const seed=typeof username==='string'?seeds?.()?.[username.toLowerCase()]:null;
-    res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(seed?{version:seed.version,profile:seed.profile}:{profile:null}));return;
+    res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(seed?{version:seed.version,profile:seed.profile??null,alwaysOnboard:seed.alwaysOnboard===true}:{profile:null}));return;
    }
    if(pathname==='/__local__/mail'&&mailbox){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});res.end(mailPage(mailbox.messages));return;}
    if(pathname==='/'||pathname==='/InE_SC'){res.writeHead(302,{Location:base});res.end();return;}
@@ -142,7 +142,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   AUTH_SECRET:localSecret(join(data,'local-auth-secret')),
   RESEND_API_KEY:'local-mailbox',AUTH_EMAIL_FROM:'PawPrint <local@localhost.invalid>'};
  const worker=createWorker({fetchImpl:mailbox.fetch});
- // Optional, ignored by git: {"username":{"version":1,"profile":{name,breed,birthday,weight,sex,photo}}}
+ // Optional, ignored by git: {"username":{"version":1,"alwaysOnboard":true,"profile":{name,breed,birthday,weight,sex,photo}}}
  const seedFile=join(data,'local-profile-seeds.json');
  const seeds=()=>{try{return JSON.parse(readFileSync(seedFile,'utf8'));}catch{return {};}};
  http.createServer(createLocalHandler({output,env,worker,port,mailbox,seeds})).listen(port,'127.0.0.1',()=>{
