@@ -12,6 +12,7 @@ import adsk.core
 import adsk.fusion
 
 SCALE_MM = 20.0          # 1 viewer unit = 20 mm  ->  case about 53 x 32 x 11 mm
+SINGLE_BODY = True       # True: everything joined into one body. False: one body per part.
 APPLY_COLOURS = True     # best effort; geometry is built even if this fails
 
 # Colours from the viewer (0-1 RGB).
@@ -37,6 +38,7 @@ class Builder:
         self.planes = {}
         self.base_appearance = None
         self.appearances = {}
+        self.parts = []
 
     # ---- helpers ---------------------------------------------------------
     def value(self, units):
@@ -93,7 +95,9 @@ class Builder:
 
     def finish(self, body, name, colour):
         body.name = name
-        self.paint(body, colour)
+        if not SINGLE_BODY:
+            self.paint(body, colour)
+        self.parts.append(body)
         return body
 
     # ---- shapes ----------------------------------------------------------
@@ -175,6 +179,7 @@ class Builder:
 
     # ---- the collar ------------------------------------------------------
     def build(self):
+        # Neighbouring parts overlap by a hair so they can be joined into one solid.
         self.strap_loop('Strap loop left', -1.53)
         self.strap_loop('Strap loop right', 1.53)
 
@@ -183,26 +188,32 @@ class Builder:
                           [(.13, -.27), (.035, -.23), (0, -.13), (0, .12), (.055, .25), (.12, .28)])
         # Glass face, slightly domed.
         self.rounded_body('Glass face', GLASS, 0, .025, 1.75, .82, .30,
-                          [(0, .283), (.035, .305), (.065, .315)])
+                          [(0, .270), (.035, .305), (.065, .315)])
 
         # Connection lamp in the top right corner.
         self.cylinder('Lamp rim', LAMP_RIM, .91, .46, .098, .275, .307)
-        self.cylinder('Lamp lens', LAMP, .91, .46, .074, .307, .312)
+        self.cylinder('Lamp lens', LAMP, .91, .46, .074, .300, .312)
 
         # Three readout marks and a thin highlight line on the glass.
         for index in range(3):
             self.rounded_body('Readout mark %d' % (index + 1), MARK, -.21 + index * .21, .025,
-                              .065, .19, .032, [(0, .315), (.005, .323)])
+                              .065, .19, .032, [(0, .310), (.005, .323)])
         self.rounded_body('Highlight line', HIGHLIGHT, -.18, .285, 1.10, .026, .013,
                           [(0, .300), (0, .321)])
 
         # Underside: sensor ring, dark window, two optical dots, two charging pins.
-        self.cylinder('Sensor ring', SENSOR_RING, 0, 0, .39, -.335, -.270)
-        self.cylinder('Sensor window', SENSOR_WINDOW, 0, 0, .30, -.339, -.335)
-        self.cylinder('Sensor dot A', SENSOR_DOT_A, -.10, .09, .065, -.343, -.339)
-        self.cylinder('Sensor dot B', SENSOR_DOT_B, .11, -.07, .055, -.343, -.339)
+        self.cylinder('Sensor ring', SENSOR_RING, 0, 0, .39, -.335, -.255)
+        self.cylinder('Sensor window', SENSOR_WINDOW, 0, 0, .30, -.339, -.330)
+        self.cylinder('Sensor dot A', SENSOR_DOT_A, -.10, .09, .065, -.343, -.335)
+        self.cylinder('Sensor dot B', SENSOR_DOT_B, .11, -.07, .055, -.343, -.335)
         for index, px in enumerate((-.64, .64)):
             self.cylinder('Charging pin %d' % (index + 1), PIN, px, -.27, .052, -.307, -.250)
+
+        if SINGLE_BODY:
+            case = next(body for body in self.parts if body.name == 'Case')
+            merged = self.combine([case] + [body for body in self.parts if body is not case])
+            merged.name = 'Pawprint collar'
+            self.paint(merged, PEARL)
 
 
 def run(context):
