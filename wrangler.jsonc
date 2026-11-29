@@ -9,7 +9,7 @@
   "build": { "command": "npm run build:cloud" },
   // Not secrets. SHOWCASE_ACCOUNT_ID lets that one prepared account (scripts/pages-backend.json)
   // be opened without its password; remove the line to require the password again.
-  "vars": { "FRONTEND_ORIGIN": "https://unicoursium.github.io", "FRONTEND_URL": "https://unicoursium.github.io/InE_SC/", "SHOWCASE_ACCOUNT_ID": "3c254cb0b76a8b5bb9ec120c0086dd25", "OPENAI_CHAT_MODEL": "gpt-6.2-sol" },
+  "vars": { "FRONTEND_ORIGIN": "https://pawprint.unicoy.uk", "FRONTEND_URL": "https://pawprint.unicoy.uk/", "SHOWCASE_ACCOUNT_ID": "3c254cb0b76a8b5bb9ec120c0086dd25", "OPENAI_CHAT_MODEL": "gpt-6.2-sol" },
   "d1_databases": [
     { "binding": "AUTH_DB", "database_name": "pawprint", "database_id": "70b4c5de-7a54-4165-9212-69aaeeb6c896", "migrations_dir": "drizzle" }
   ]

@@ -43,7 +43,7 @@ Pages 只提供 HTML/CSS/JavaScript。构建时给 index.html 添加 `pcde-pages
 - `scripts/pages-backend.json`（公开信息，无密钥）：`apiBase` 是后端地址，`showcase` 是登录页 Recent 里默认列出的展示账号。`npm run build` 读取它，在 index.html 写入 `pcde-backend` 与 `pcde-showcase-account` 标记。删掉这个文件，Pages 就回到纯静态、无后端。
 - `npm run dev` 与 `npm run dev:local` 不读取该文件，本机预览不会连到线上后端。
 - 后端：`wrangler.jsonc`（Worker 名 `pawprint`，D1 绑定 `AUTH_DB`，迁移目录 `drizzle/`）。`npm run build:cloud` 生成不含网页文件的 Worker；`npx wrangler@4 deploy` 部署；`npx wrangler@4 d1 migrations apply pawprint --remote` 建表。
-- 跨域：Worker 只接受 `FRONTEND_ORIGIN` 这一个来源的浏览器请求，登录 Cookie 使用 `SameSite=None; Partitioned`。访问 Worker 的非 `/api/` 路径会跳转到 `FRONTEND_URL`。
+- 跨域：Worker 只接受 `FRONTEND_ORIGIN` 这一个来源的浏览器请求（当前为 Pages 的自定义域名 `https://pawprint.unicoy.uk`；更换域名时须同步修改并重新部署），登录 Cookie 使用 `SameSite=None; Partitioned`。访问 Worker 的非 `/api/` 路径会跳转到 `FRONTEND_URL`。
 - 展示账号：`SHOWCASE_ACCOUNT_ID` 指定的那一个账号可以在登录页免密码进入；删掉该变量即恢复为需要密码。
 - 密钥只用 `npx wrangler@4 secret put <名称>` 录入，不写进仓库或网页：`AUTH_SECRET`（必需）、`OPENAI_API_KEY`（AI）、`RESEND_API_KEY` 与 `AUTH_EMAIL_FROM`（注册与找回密码的验证邮件）。
 - 未录入邮件密钥时不能注册新账号。
