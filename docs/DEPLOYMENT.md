@@ -35,3 +35,13 @@ Pages 版的 `/api/` 服务不会假装成功：账号、AI、语音、医院检
 
 - https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages
 - https://developer.chrome.com/docs/capabilities/bluetooth
+
+## Cloudflare 完整版（可选）
+
+Pages 之外的第二个部署：同一个地址下提供网页、账号、AI 与诊所检索，项圈仍由浏览器蓝牙直连。
+
+- 配置：`wrangler.jsonc`（Worker 名 `pawprint`，D1 绑定 `AUTH_DB`，迁移目录 `drizzle/`）。
+- 构建：`npm run build:cloud`，即 `build:worker --hardware`，在内嵌的 index.html 加上 `pcde-pages` 与 `pcde-backend` 标记。
+- 部署：`npx wrangler deploy`；建表：`npx wrangler d1 migrations apply pawprint --remote`。
+- 密钥只用 `npx wrangler secret put <名称>` 录入，不写进仓库或网页：`AUTH_SECRET`（必需）、`RESEND_API_KEY` 与 `AUTH_EMAIL_FROM`（注册与找回密码的验证邮件）、`OPENAI_API_KEY`（AI）。
+- 未录入邮件密钥时不能注册；未录入 OpenAI 密钥时 AI 明确显示未配置。

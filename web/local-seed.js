@@ -1,4 +1,4 @@
-import {localBackend} from './runtime-mode.js';
+import {localPreview} from './runtime-mode.js';
 import {isProfilePhoto} from './avatar.js';
 
 // Local preview only (npm run dev:local). The pet profile lives in this
@@ -7,7 +7,7 @@ import {isProfilePhoto} from './avatar.js';
 // profile once per seed version; later edits in the app are kept.
 // Only owner-entered profile fields are seeded, never readings or records.
 // alwaysOnboard marks a showcase account that replays the tour on every login.
-export async function localAccountSeed(account,{fetcher=(...args)=>fetch(...args),storage=globalThis.localStorage,enabled=localBackend}={}){
+export async function localAccountSeed(account,{fetcher=(...args)=>fetch(...args),storage=globalThis.localStorage,enabled=localPreview}={}){
  const none={profile:null,alwaysOnboard:false};
  if(!enabled||!account?.id)return none;
  try{

@@ -12,7 +12,10 @@ const marker = '/*__PAWPRINT_STATIC_ASSETS__*/ {}';
 
 // Static source files currently live in web/. Preserve them, and do not embed
 // generated server output, the hosting manifest, dotfiles, or source maps.
-export async function buildWorker(projectRoot) {
+// hardware: the deployed app talks to the real collar over browser Bluetooth
+// and to this Worker for accounts, AI and clinic search (same marks the Pages
+// build and the local preview add).
+export async function buildWorker(projectRoot, { hardware = false } = {}) {
   const root = resolve(projectRoot);
   const assetRoot = join(root, 'web');
   const assets = {};
@@ -33,6 +36,11 @@ export async function buildWorker(projectRoot) {
   }
   await walk(assetRoot);
   if (!assets['/index.html']) throw new Error('web/index.html is required.');
+  if (hardware) {
+    const html = Buffer.from(assets['/index.html'].base64, 'base64').toString('utf8');
+    if (!/<head(?:\s[^>]*)?>/i.test(html)) throw new Error('web/index.html must contain a head element.');
+    assets['/index.html'].base64 = Buffer.from(html.replace(/<head(?:\s[^>]*)?>/i, match => match + '\n  <meta name="pcde-pages" content="hardware">\n  <meta name="pcde-backend" content="1">')).toString('base64');
+  }
   const workerSource = await readFile(join(root, 'worker/index.js'), 'utf8');
   if (workerSource.split(marker).length !== 2) throw new Error('Worker asset placeholder must appear exactly once.');
   let source = workerSource.replace(marker, JSON.stringify(assets));
@@ -74,6 +82,6 @@ export async function buildWorker(projectRoot) {
 const invoked = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (invoked) {
   const root = dirname(dirname(fileURLToPath(import.meta.url)));
-  const result = await buildWorker(root);
+  const result = await buildWorker(root, { hardware: process.argv.includes('--hardware') });
   console.log(`Worker built: ${result.assets} embedded assets, ${result.bytes.toLocaleString('en-US')} bytes.`);
 }
