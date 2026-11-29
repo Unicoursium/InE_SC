@@ -216,7 +216,7 @@ export function initAuth(root, { onLogin, getDefaultNames = () => ({}), sampleAc
   }
   function recentRows() {
     if (!recent.length) return '';
-    return `<div class="auth-recent"><p class="auth-group-label">Recent</p><div class="auth-recent-list">${recent.map(account => `<div class="auth-recent-row"><button type="button" class="auth-account glass" data-auth-account="${escape(account.id)}" aria-label="${rememberedIds.has(account.id) ? 'Continue as' : 'Enter password for'} ${escape(account.username)}"><span class="auth-avatar" aria-hidden="true">${escape(account.username.slice(0,1).toUpperCase())}</span><span class="auth-account-copy"><strong>${escape(account.username)}</strong><small>${escape(account.email)}</small>${rememberedIds.has(account.id) ? '' : '<small class="auth-recent-hint">Password required</small>'}</span>${arrow}</button><button type="button" class="auth-forget" data-forget-account="${escape(account.id)}" aria-label="Forget saved account ${escape(account.username)}" title="Forget saved account"><span aria-hidden="true">×</span></button></div>`).join('')}</div></div>`;
+    return `<div class="auth-recent"><p class="auth-group-label">Recent</p><div class="auth-recent-list">${recent.map(account => `<div class="auth-recent-row"><button type="button" class="auth-account glass" data-auth-account="${escape(account.id)}" aria-label="${rememberedIds.has(account.id) ? 'Continue as' : account.id === showcase?.id ? 'Open' : 'Enter password for'} ${escape(account.username)}"><span class="auth-avatar" aria-hidden="true">${escape(account.username.slice(0,1).toUpperCase())}</span><span class="auth-account-copy"><strong>${escape(account.username)}</strong><small>${escape(account.email)}</small>${rememberedIds.has(account.id) || account.id === showcase?.id ? '' : '<small class="auth-recent-hint">Password required</small>'}</span>${arrow}</button><button type="button" class="auth-forget" data-forget-account="${escape(account.id)}" aria-label="Forget saved account ${escape(account.username)}" title="Forget saved account"><span aria-hidden="true">×</span></button></div>`).join('')}</div></div>`;
   }
   function testAccountEntry() {
     return `<button type="button" class="auth-account glass" data-test-account aria-label="Open Mochi test account"><span class="auth-avatar" aria-hidden="true">M</span><span class="auth-account-copy"><strong>Mochi · Test account</strong><small>Synthetic pet · AI assistant enabled</small></span>${arrow}</button>`;
@@ -270,6 +270,22 @@ export function initAuth(root, { onLogin, getDefaultNames = () => ({}), sampleAc
     function requestPassword(message) {
       rememberedIds.delete(id);
       loginIdentifier = item.email || item.username;notice = message;error = '';render();
+    }
+    if (!rememberedIds.has(id) && showcase?.id === id) {
+      // The deployment may open its one prepared showcase account without a password.
+      let opened = false;
+      await run(async signal => {
+        try {
+          const result = await authRequest('/showcase', { accountId:id }, { signal });
+          if (result.account?.id !== id) throw new Error('The showcase account could not be confirmed.');
+          opened = true;
+          if (!signal.aborted) await finishLogin(result.account);
+        } catch (failure) {
+          if (signal.aborted) return;
+          if (failure.code !== 'showcase_unavailable') throw failure;
+        }
+      });
+      if (opened) return;
     }
     if (!rememberedIds.has(id)) {
       requestPassword('Enter your password to remember this account for one-click sign-in.');

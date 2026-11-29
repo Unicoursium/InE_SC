@@ -318,6 +318,18 @@ export async function handleAuth(request, env = {}, options = {}) {
       await env.AUTH_DB.prepare('INSERT INTO auth_onboarding (account_id,completed_at) VALUES (?,?) ON CONFLICT(account_id) DO NOTHING').bind(account.id, now).run();
       return authJSON({ok:true, onboardingCompleted:true});
     }
+    if (path === '/api/auth/showcase') {
+      // Opt-in demo entry: the deployment names ONE prepared account that may be
+      // opened without its password. Unset by default; every other account is unaffected.
+      const showcase=typeof env.SHOWCASE_ACCOUNT_ID==='string'?env.SHOWCASE_ACCOUNT_ID.trim():'';
+      if(!/^[a-f0-9]{32}$/.test(showcase)||body.accountId!==showcase)throw new AuthFailure(404,'showcase_unavailable','This account needs its password.');
+      await authLimit(env,'showcase-ip',ip,20,15*60*1000,now);
+      const account=await env.AUTH_DB.prepare('SELECT * FROM auth_accounts WHERE id=?').bind(showcase).first();
+      if(!account)throw new AuthFailure(404,'showcase_unavailable','This account needs its password.');
+      const cookie=await authIssueSession(env,account.id,account.password_hash,false,now);
+      await authRevokeActive(request,env);
+      return authJSON({account:await authPublicAccount(account,env)},200,{'Set-Cookie':cookie});
+    }
     if (['/api/auth/resume','/api/auth/forget'].includes(path)) {
       const id=authText(body.accountId,'saved account',32,32);
       if(!/^[a-f0-9]{32}$/.test(id))throw new AuthFailure(400,'invalid_input','Choose a saved account.');
