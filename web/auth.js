@@ -1,5 +1,6 @@
 import { authRequest } from './auth-client.js';
 import { createLiquidSelection } from './liquid-selection.js';
+import { showcaseAccount } from './runtime-mode.js';
 
 const RECENT_KEY = 'pawprint.verified-accounts.v1';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
@@ -50,6 +51,8 @@ export function initAuth(root, { onLogin, getDefaultNames = () => ({}), sampleAc
   let draft = freshDraft();
   let current = null;
   let recent = readRecent();
+  const showcase = showcaseAccount();
+  if (showcase && !recent.some(account => account.id === showcase.id)) recent = [...recent, { ...showcase, lastUsed:0 }].slice(0,5);
   let rememberedIds = new Set();
   let sessionReady = false;
   let locking = true;

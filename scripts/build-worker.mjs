@@ -39,7 +39,13 @@ export async function buildWorker(projectRoot, { hardware = false } = {}) {
   if (hardware) {
     const html = Buffer.from(assets['/index.html'].base64, 'base64').toString('utf8');
     if (!/<head(?:\s[^>]*)?>/i.test(html)) throw new Error('web/index.html must contain a head element.');
-    assets['/index.html'].base64 = Buffer.from(html.replace(/<head(?:\s[^>]*)?>/i, match => match + '\n  <meta name="pcde-pages" content="hardware">\n  <meta name="pcde-backend" content="1">')).toString('base64');
+    // Showcase account listed under "Recent" on a first visit. Identity only:
+    // the password is still required and is never part of the build.
+    const showcase = JSON.parse(await readFile(join(root, 'scripts/cloud-showcase.json'), 'utf8').catch(() => 'null'));
+    const escapeAttribute = text => text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const marks = '\n  <meta name="pcde-pages" content="hardware">\n  <meta name="pcde-backend" content="1">'
+      + (showcase ? `\n  <meta name="pcde-showcase-account" content="${escapeAttribute(JSON.stringify(showcase))}">` : '');
+    assets['/index.html'].base64 = Buffer.from(html.replace(/<head(?:\s[^>]*)?>/i, match => match + marks)).toString('base64');
   }
   const workerSource = await readFile(join(root, 'worker/index.js'), 'utf8');
   if (workerSource.split(marker).length !== 2) throw new Error('Worker asset placeholder must appear exactly once.');
