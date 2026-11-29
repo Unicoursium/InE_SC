@@ -1,4 +1,4 @@
-import {PCDE_NAME,PCDE_SERVICE,PCDE_DATA,PCDEAssembler} from './pcde-protocol.js';
+import {PCDE_NAME,PCDE_NAMES,PCDE_SERVICE,PCDE_DATA,PCDEAssembler} from './pcde-protocol.js';
 const clone=value=>structuredClone(value),day=t=>new Date(t*1000).toISOString().slice(0,10),iso=t=>new Date(t*1000).toISOString();
 const emptyStats=()=>({active_ms:0,inactive_ms:0,walking_ms:0,steps:0,scratches:0,shakes:0,sleep_ms:0,heart_sum:0,temp_sum:0,heart_samples:0,temp_samples:0,last_heart:null,last_temp:null});
 export class MemoryCollarStore{
@@ -54,24 +54,24 @@ export function assessPattern(history,today){
 }
 export class BrowserCollar{
  constructor({bluetooth=globalThis.navigator?.bluetooth,store=new IndexedCollarStore(),now=()=>Date.now()/1000,timers=globalThis,secureContext=globalThis.isSecureContext!==false}={}){
-  Object.assign(this,{bluetooth,store,now,timers,secureContext});this.ledger=new Map();this.last=null;this.lastRx=0;this.received=0;this.gaps=0;this.bad=0;this.reconnects=0;this.status='disconnected';this.message='点击连接，在浏览器蓝牙选择器中选择 PCDE-01。';this.wearing=false;this.quietMs=0;this.pulse=new PulseStability();this.stable=false;this.assembler=new PCDEAssembler();this.chain=Promise.resolve();this.generation=0;this.desired=false;this.device=null;this.characteristic=null;this.retryTimer=null;this.storageWarning='';
+  Object.assign(this,{bluetooth,store,now,timers,secureContext});this.ledger=new Map();this.last=null;this.lastRx=0;this.received=0;this.gaps=0;this.bad=0;this.reconnects=0;this.status='disconnected';this.message='点击连接，在浏览器蓝牙选择器中选择 Pawprint_01。';this.wearing=false;this.quietMs=0;this.pulse=new PulseStability();this.stable=false;this.assembler=new PCDEAssembler();this.chain=Promise.resolve();this.generation=0;this.desired=false;this.device=null;this.characteristic=null;this.retryTimer=null;this.storageWarning='';
   this.ready=this.store.load().then(rows=>{for(const row of rows)this.ledger.set(row.date,row);}).catch(()=>{this.store=new MemoryCollarStore();this.storageWarning='浏览器存储不可用，本次数据仅临时保留；请及时导出。';});
  }
  get supported(){return Boolean(this.secureContext&&this.bluetooth?.requestDevice);}
  async connect(){
   if(!this.supported){this.status='unsupported';this.message='此浏览器不支持蓝牙直连。请使用支持 Web Bluetooth 的 Chrome / Edge；Safari 和当前部分内嵌浏览器不可用。';throw Error(this.message);}
   if(['requesting','connecting','connected','reconnecting'].includes(this.status))return;
-  const generation=++this.generation;this.desired=true;this.status='requesting';this.message='请选择 PCDE-01。';
+  const generation=++this.generation;this.desired=true;this.status='requesting';this.message='请选择 Pawprint_01。';
   try{
    // No await before requestDevice: preserve the originating click gesture.
-   const choice=this.bluetooth.requestDevice({filters:[{name:PCDE_NAME}],optionalServices:[PCDE_SERVICE]});
+   const choice=this.bluetooth.requestDevice({filters:PCDE_NAMES.map(name=>({name})),optionalServices:[PCDE_SERVICE]});
    const device=await choice;if(!this.desired||generation!==this.generation)return;
    this.device=device;this.onLost=()=>this.lost(generation);device.addEventListener('gattserverdisconnected',this.onLost);
    await this.ready;await this.open(generation);
   }catch(e){if(generation!==this.generation)return;this.desired=false;this.cleanup();this.status=e.name==='NotFoundError'?'disconnected':'error';this.message=e.name==='NotFoundError'?'已取消选择设备。':e.message;throw e;}
  }
  async open(generation){
-  this.status=this.reconnects?'reconnecting':'connecting';this.message='正在连接 PCDE-01…';
+  this.status=this.reconnects?'reconnecting':'connecting';this.message='正在连接 Pawprint_01…';
   let timeout;
   try{
    const device=this.device,pending=device.gatt.connect();pending.then(()=>{if(generation!==this.generation||!this.desired)device.gatt?.disconnect();},()=>{});
@@ -112,7 +112,7 @@ export class BrowserCollar{
   if(!fresh||!this.wearing){assessment.score=null;assessment.status='unknown';}
   const heart=fresh&&p.heart_rate!==null&&p.ppg_age_ms<=8000?p.heart_rate:null,temp=fresh&&p.temp_status==='OK'&&p.temp_age_ms<=3000?p.temperature:null,steps=today?.steps??null,sleep=this.wearing?(today?.sleep??null):null;
   const snapshot={heart,temp,steps,sleep,source:'device',hardware:true,simulated:false,scenario:null,connected:Boolean(fresh),stale:!fresh,heartStable:Boolean(fresh&&this.stable),wearing:this.wearing,measurementQuality:{heart:heart===null?'unavailable':this.stable?'numerically_stable':'provisional'},availability:[heart,temp,steps,sleep].every(v=>v!==null)?'available':[heart,temp,steps,sleep].some(v=>v!==null)?'partial':'unavailable',updatedAt:p?iso(this.lastRx):null,metricUpdatedAt:{heart:heart===null?null:iso(this.lastRx-p.ppg_age_ms/1000),temp:temp===null?null:iso(this.lastRx-p.temp_age_ms/1000),steps:today&&p?iso(this.lastRx):null,sleep:sleep!==null&&p?iso(this.lastRx):null},activityActive:Boolean(p?.motion_fresh&&p?.active),dayTimezone:'UTC',history,segments:(this.ledger.get(day(now))?.segments||[]).filter(s=>Math.floor(s.end/60)>Math.floor(s.start/60)).map(s=>({start:iso(s.start).slice(11,16),end:iso(s.end).slice(11,16)})),baseline:assessment.baseline,deviations:assessment.deviations,score:assessment.score,status:assessment.status,assessment,observedSigns:[],observationSource:'device',triage:{level:assessment.status,emergencySigns:[],reasons:['experimental_browser_baseline']}};
-  return {snapshot,raw:p,wearing:this.wearing,pulseStable:Boolean(fresh&&this.stable),quietMs:this.quietMs,link:{status:this.status,message:this.storageWarning||(!this.supported?'当前浏览器不支持 Web Bluetooth；可查看本机记录，连接请使用 Chrome / Edge。':this.message),scanning:this.status==='requesting',supported:this.supported,devices:this.device?[{id:this.device.id,name:PCDE_NAME,rssi:null}]:[],received:this.received,gaps:this.gaps,bad:this.bad,reconnects:this.reconnects,last_rx:this.lastRx},cloud:{enabled:false,configured:false,counts:{},error:'GitHub Pages 静态版不运行云端服务，也不保存上传密钥。'}};
+  return {snapshot,raw:p,wearing:this.wearing,pulseStable:Boolean(fresh&&this.stable),quietMs:this.quietMs,link:{status:this.status,message:this.storageWarning||(!this.supported?'当前浏览器不支持 Web Bluetooth；可查看本机记录，连接请使用 Chrome / Edge。':this.message),scanning:this.status==='requesting',supported:this.supported,devices:this.device?[{id:this.device.id,name:this.device?.name||PCDE_NAME,rssi:null}]:[],received:this.received,gaps:this.gaps,bad:this.bad,reconnects:this.reconnects,last_rx:this.lastRx},cloud:{enabled:false,configured:false,counts:{},error:'GitHub Pages 静态版不运行云端服务，也不保存上传密钥。'}};
  }
  async csv(){await this.ready;const rows=await this.store.exportRecords(),keys=['received_utc','boot','seq','heart_rate','spo2','temperature','temp_status','ppg_status','ppg_age_ms','temp_age_ms','active_ms','inactive_ms','walking_ms','steps','scratches','shakes','wearing','pulse_stable'];const escape=v=>v==null?'':JSON.stringify(String(v));return '\ufeff'+keys.join(',')+'\n'+rows.map(r=>{const p={...r.payload,received_utc:iso(r.received),wearing:r.wearing,pulse_stable:r.stable};return keys.map(k=>escape(p[k])).join(',');}).join('\n');}
 }

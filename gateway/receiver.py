@@ -5,7 +5,7 @@ from pathlib import Path
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from urllib.parse import urlparse,parse_qs
 from zoneinfo import ZoneInfo
-from protocol import Assembler,SERVICE,CHARACTERISTIC,NAME
+from protocol import Assembler,SERVICE,CHARACTERISTIC,NAME,NAMES
 ROOT=Path(__file__).resolve().parents[1]
 TZ=ZoneInfo('Europe/London')
 PORT=int(os.environ.get('PCDE_PORT','8766'))
@@ -29,7 +29,7 @@ def deltas(old,p,elapsed):
 class App:
     def __init__(self,path=DB):
         self.path=path;database(path).close();self.lock=threading.RLock();self.token=secrets.token_urlsafe(24)
-        self.status='disconnected';self.message='打开蓝牙，扫描并连接 PCDE-01。';self.devices={};self.device_list=[]
+        self.status='disconnected';self.message='打开蓝牙，扫描并连接 Pawprint_01。';self.devices={};self.device_list=[]
         self.desired=False;self.task=None;self.client=None;self.scanning=False;self.last=None;self.last_rx=0
         self.session=str(uuid.uuid4());self.packets=[];self.received=0;self.gaps=0;self.bad=0;self.reconnects=0;self.assembler=Assembler()
         self.loop=asyncio.new_event_loop();self.thread=threading.Thread(target=self.loop.run_forever,daemon=True);self.thread.start()
@@ -43,9 +43,9 @@ class App:
             devices={};items=[]
             for device,adv in found.values():
                 if SERVICE not in [s.lower() for s in adv.service_uuids]:continue
-                if adv.local_name!=NAME and device.name!=NAME:continue
+                if adv.local_name not in NAMES and device.name not in NAMES:continue
                 devices[device.address]=device;items.append(dict(id=device.address,name=adv.local_name or device.name,rssi=adv.rssi))
-            with self.lock:self.devices=devices;self.device_list=items;self.message=f'找到 {len(items)} 台 PCDE-01。' if items else '未发现 PCDE-01。确认板子已上传无线固件并保持供电。'
+            with self.lock:self.devices=devices;self.device_list=items;self.message=f'找到 {len(items)} 台 Pawprint_01。' if items else '未发现 Pawprint_01。确认板子已上传无线固件并保持供电。'
         except Exception as e:
             with self.lock:self.message='蓝牙扫描失败：'+str(e)+'。请检查系统设置 → 隐私与安全性 → 蓝牙。'
         finally:
@@ -53,8 +53,8 @@ class App:
     def connect(self,identity):
         with self.lock:
             if self.desired or self.scanning:raise ValueError('请先等待当前扫描或连接完成')
-            if identity not in self.devices:raise ValueError('请先扫描并选择 PCDE-01')
-            self.desired=True;self.status='connecting';self.message='正在连接 PCDE-01…'
+            if identity not in self.devices:raise ValueError('请先扫描并选择 Pawprint_01')
+            self.desired=True;self.status='connecting';self.message='正在连接 Pawprint_01…'
             self.last=None;self.last_rx=0;self.packets=[];self.received=self.gaps=self.bad=self.reconnects=0
             self.session=str(uuid.uuid4());self.assembler=Assembler()
             self.task=self.submit(self.run(self.devices[identity]))

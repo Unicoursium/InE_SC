@@ -5,7 +5,8 @@ import time
 import zlib
 SERVICE='1d8d7100-8a74-4ac0-a8c8-ecaf51d6f001'
 CHARACTERISTIC='1d8d7101-8a74-4ac0-a8c8-ecaf51d6f001'
-NAME='PCDE-01'
+NAMES=('Pawprint_01','PCDE-01')  # current collar first; the earlier board stays connectable
+NAME=NAMES[0]
 FORMAT=struct.Struct('<BBHIIIIHBBQQQIIIffhBBIIHBBIHHHH')
 KEYS='version flags reserved boot seq uptime_ms window_seq window_ms motion_flags pad active_ms inactive_ms walking_ms steps scratches shakes accel_rms gyro_rms temp_raw temp_code ppg_code temp_age_ms ppg_age_ms heart_raw oxygen_raw chip imu_errors temp_errors ppg_errors ppg_version reserved2'.split()
 TEMP=['NOT_FOUND','WAITING','OK','WRONG_ID','READ_ERROR','STALE','INVALID']

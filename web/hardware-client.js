@@ -16,7 +16,7 @@ export function createHardwareData({onSnapshot=()=>{},onChange=()=>{},onError=()
 }
 export function createHardwareConnection({onChange=()=>{}}={}){
  const collar = pagesHardware ? getBrowserCollar() : null;
- let state = {status:'idle', supported:collar?.supported ?? true, secureContext:true, name:'PCDE-01', error:''};
+ let state = {status:'idle', supported:collar?.supported ?? true, secureContext:true, name:'Pawprint_01', error:''};
  let generation = 0;
  let pending = false;
  let alive = true;
@@ -54,7 +54,7 @@ export function createHardwareConnection({onChange=()=>{}}={}){
      if (!link.scanning && attempt > 1) break;
     }
     if (request !== generation) return;
-    if (link.scanning || !link.devices.length) throw Error('PCDE-01 not found');
+    if (link.scanning || !link.devices.length) throw Error('Pawprint_01 not found');
     await hardwareRequest('connect', {id:link.devices[0].id});
     if (request === generation) update('connecting');
    }

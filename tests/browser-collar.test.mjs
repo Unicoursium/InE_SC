@@ -62,7 +62,7 @@ function bluetoothMock(){
 test('native connection requests permission within click, subscribes actual UUID and receives a complete packet',async()=>{
  const mock=bluetoothMock(),c=new BrowserCollar({bluetooth:mock.bluetooth,store:new MemoryCollarStore()});
  const pending=c.connect();assert.equal(mock.requests.length,1);await pending;
- assert.equal(mock.requests[0].filters[0].name,'PCDE-01');assert.deepEqual(mock.requests[0].optionalServices,[PCDE_SERVICE]);
+ assert.deepEqual(mock.requests[0].filters,[{name:'Pawprint_01'},{name:'PCDE-01'}]);assert.deepEqual(mock.requests[0].optionalServices,[PCDE_SERVICE]);
  for(const part of fragments(bytes(fixtures[0]))){mock.characteristic.value=new DataView(part.buffer);mock.characteristic.dispatchEvent(new Event('characteristicvaluechanged'));}
  await c.chain;assert.equal(c.state().link.received,1);assert.equal(c.state().snapshot.heart,320);assert.equal(c.state().snapshot.temp,25);c.disconnect();assert.equal(mock.device.gatt.connected,false);
 });

@@ -1,5 +1,7 @@
 // PCDE v1 mirrors gateway/protocol.py; no transport, storage or DOM dependencies.
-export const PCDE_NAME='PCDE-01';
+// Current collar name first; PCDE-01 is the earlier board and stays connectable.
+export const PCDE_NAMES=['Pawprint_01','PCDE-01'];
+export const PCDE_NAME=PCDE_NAMES[0];
 export const PCDE_SERVICE='1d8d7100-8a74-4ac0-a8c8-ecaf51d6f001';
 export const PCDE_DATA='1d8d7101-8a74-4ac0-a8c8-ecaf51d6f001';
 export function crc32(bytes){let c=0xffffffff;for(const b of bytes){c^=b;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;}
