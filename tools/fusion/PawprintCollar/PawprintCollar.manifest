@@ -1,0 +1,8 @@
+{
+  "autodeskProduct": "Fusion360",
+  "type": "script",
+  "author": "PawPrint hardware group",
+  "description": {"": "Rebuilds the app's concept collar (web/device-viewer.js) as solid bodies."},
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}
