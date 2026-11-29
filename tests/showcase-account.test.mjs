@@ -81,3 +81,30 @@ test('split deployment: only the named frontend origin is admitted, with credent
   assert.equal(unset.status,403);
  }finally{db.close();await rm(root,{recursive:true,force:true});}
 });
+
+test('prepared profile is served only to its own signed-in account, and the build embeds it without leaking into Pages',async()=>{
+ const {createLocalDatabase,createLocalMailbox}=await import('../scripts/dev-local.mjs'),{createWorker}=await import('../worker/index.js');
+ const root=await mkdtemp(join(tmpdir(),'pcde-seed-')),mailbox=createLocalMailbox(),base='https://app.example.test';
+ const db=createLocalDatabase(join(root,'app.sqlite3'),fileURLToPath(new URL('../drizzle',import.meta.url)));
+ const env={AUTH_DB:db,AUTH_SECRET:'s'.repeat(40),RESEND_API_KEY:'x',AUTH_EMAIL_FROM:'P <p@localhost.invalid>'};
+ const worker=createWorker({fetchImpl:mailbox.fetch,seeds:{seed_owner:{version:2,alwaysOnboard:true,profile:{breed:'Dachshund',weight:5}}}});
+ const post=(path,body)=>worker.fetch(new Request(base+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:base},body:JSON.stringify(body)}),env);
+ const seed=cookie=>worker.fetch(new Request(base+'/api/profile-seed',{headers:cookie?{Cookie:cookie}:{}}),env).then(r=>r.json());
+ try{
+  const cookies={};
+  for(const name of ['seed_owner','other_owner']){
+   const started=await (await post('/api/auth/signup/start',{username:name,email:`${name}@example.test`,petName:name,petBirthday:'2022-05-01',petSex:'female',password:'correct horse battery'})).json();
+   const verified=await post('/api/auth/signup/verify',{challengeId:started.challengeId,code:mailbox.messages[0].text.match(/\b(\d{6})\b/)[1],remember:false});
+   cookies[name]=verified.headers.getSetCookie().map(line=>line.split(';')[0]).join('; ');
+  }
+  assert.deepEqual(await seed(cookies.seed_owner),{version:2,profile:{breed:'Dachshund',weight:5},alwaysOnboard:true});
+  assert.deepEqual(await seed(cookies.other_owner),{profile:null});assert.deepEqual(await seed(),{profile:null});
+  const source=fileURLToPath(new URL('..',import.meta.url));
+  await mkdir(join(root,'web'));await cp(join(source,'worker'),join(root,'worker'),{recursive:true});await writeFile(join(root,'web/index.html'),'<html><head></head></html>');
+  await buildWorker(root,{apiOnly:true,seeds:{Seed_Owner:{version:2,profile:{breed:'UNIQUE-BREED-MARK'},secret:'drop-me'}}});
+  const bundle=await readFile(join(root,'dist/server/index.js'),'utf8');
+  assert.match(bundle,/"seed_owner":\{"version":2,"profile":\{"breed":"UNIQUE-BREED-MARK"\},"alwaysOnboard":false\}/);assert.doesNotMatch(bundle,/drop-me/);
+  await buildPages(root,{backend:{apiBase:'https://api.example.test'}});
+  assert.doesNotMatch(await readFile(join(root,'dist/pages/index.html'),'utf8'),/UNIQUE-BREED-MARK/);
+ }finally{db.close();await rm(root,{recursive:true,force:true});}
+});

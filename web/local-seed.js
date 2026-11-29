@@ -1,17 +1,18 @@
-import {localPreview} from './runtime-mode.js';
+import {localPreview,localBackend} from './runtime-mode.js';
+import {appFetch} from './api-fetch.js';
 import {isProfilePhoto} from './avatar.js';
 
-// Local preview only (npm run dev:local). The pet profile lives in this
+// Local preview (npm run dev:local) and the deployed backend. The pet profile lives in this
 // browser, so a prepared account would otherwise start blank in every new
-// browser. The local server can hand the signed-in account its prepared
+// browser. The server can hand the signed-in account its prepared
 // profile once per seed version; later edits in the app are kept.
 // Only owner-entered profile fields are seeded, never readings or records.
 // alwaysOnboard marks a showcase account that replays the tour on every login.
-export async function localAccountSeed(account,{fetcher=(...args)=>fetch(...args),storage=globalThis.localStorage,enabled=localPreview}={}){
+export async function localAccountSeed(account,{fetcher=(...args)=>appFetch(...args),storage=globalThis.localStorage,enabled=localBackend,path=localPreview?'/__local__/profile-seed':'/api/profile-seed'}={}){
  const none={profile:null,alwaysOnboard:false};
  if(!enabled||!account?.id)return none;
  try{
-  const response=await fetcher('/__local__/profile-seed',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
+  const response=await fetcher(path,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
   if(!response.ok)return none;
   const {version,profile,alwaysOnboard}=await response.json(),key=`pcde.local-seed:${account.id}`,result={profile:null,alwaysOnboard:alwaysOnboard===true};
   if(!profile||typeof profile!=='object'||!version||storage.getItem(key)===String(version))return result;

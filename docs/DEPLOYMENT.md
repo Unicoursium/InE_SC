@@ -46,4 +46,5 @@ Pages 只提供 HTML/CSS/JavaScript。构建时给 index.html 添加 `pcde-pages
 - 跨域：Worker 只接受 `FRONTEND_ORIGIN` 这一个来源的浏览器请求（当前为 Pages 的自定义域名 `https://pawprint.unicoy.uk`；更换域名时须同步修改并重新部署），登录 Cookie 使用 `SameSite=None; Partitioned`。访问 Worker 的非 `/api/` 路径会跳转到 `FRONTEND_URL`。
 - 展示账号：`SHOWCASE_ACCOUNT_ID` 指定的那一个账号可以在登录页免密码进入；删掉该变量即恢复为需要密码。
 - 密钥只用 `npx wrangler@4 secret put <名称>` 录入，不写进仓库或网页：`AUTH_SECRET`（必需）、`OPENAI_API_KEY`（AI）、`RESEND_API_KEY` 与 `AUTH_EMAIL_FROM`（注册与找回密码的验证邮件）。
+- 预置宠物资料：部署机器上若有 `data/local-profile-seeds.json`（被 git 忽略），`build:cloud` 会把它嵌入 Worker，登录后的对应账号可从 `/api/profile-seed` 取回资料与头像；仓库和 Pages 产物里都没有这些内容。
 - 未录入邮件密钥时不能注册新账号。

@@ -5,6 +5,9 @@ import { createBillingHandler } from './billing.js';
 import { createShopHandler } from './shop.js';
 // Replaced by scripts/build-worker.mjs. No client or server secrets belong here.
 const STATIC_ASSETS = /*__PAWPRINT_STATIC_ASSETS__*/ {};
+// Optional prepared pet profiles, keyed by lower-case username. Filled in at
+// build time from a file that is not in the repository; empty otherwise.
+const PROFILE_SEEDS = /*__PAWPRINT_PROFILE_SEEDS__*/ {};
 const SIGN_IN_PATH = '/signin-with-chatgpt?return_to=%2F';
 const MAX_CHAT_BYTES = 48 * 1024;
 const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
@@ -641,7 +644,7 @@ async function crossOrigin(request, env, handle) {
   return response;
 }
 
-export function createWorker({ assets = STATIC_ASSETS, fetchImpl = (...args) => fetch(...args), now = Date.now } = {}) {
+export function createWorker({ assets = STATIC_ASSETS, seeds = PROFILE_SEEDS, fetchImpl = (...args) => fetch(...args), now = Date.now } = {}) {
   const consume = createLimiter(now);
   const nearbyVets = createVetLookup(fetchImpl,now);
   const vetFeedback = createVetFeedbackHandler({getAccountId:verifiedAccountId,now});
@@ -656,6 +659,13 @@ export function createWorker({ assets = STATIC_ASSETS, fetchImpl = (...args) => 
         if (path.startsWith('/api/health/') || path === '/api/v1/telemetry') return await healthData(request, env);
         if (path.startsWith('/api/billing/')) return await billing(request, env);
         if (path.startsWith('/api/shop/')) return await shop(request, env);
+        if (path === '/api/profile-seed' && request.method === 'GET') {
+          // Prepared profile for the signed-in account only, matched by username.
+          const status = await handleAuth(new Request(new URL('/api/auth/status', request.url), { headers: request.headers }), env, { fetchImpl, now });
+          const username = (await status.json().catch(() => null))?.session?.username;
+          const seed = typeof username === 'string' && Object.hasOwn(seeds, username.toLowerCase()) ? seeds[username.toLowerCase()] : null;
+          return json(seed ? { version: seed.version, profile: seed.profile ?? null, alwaysOnboard: seed.alwaysOnboard === true } : { profile: null });
+        }
         if (path === '/api/capabilities' && request.method === 'GET') {
           const configured = Boolean(env.OPENAI_API_KEY?.trim());
           const authenticated = Boolean(await authenticatedPrincipal(request, env, now()));

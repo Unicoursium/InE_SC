@@ -14,7 +14,9 @@ const marker = '/*__PAWPRINT_STATIC_ASSETS__*/ {}';
 // generated server output, the hosting manifest, dotfiles, or source maps.
 // apiOnly: embed no web files. Used when the web app is served elsewhere
 // (GitHub Pages) and this Worker only answers /api/.
-export async function buildWorker(projectRoot, { apiOnly = false } = {}) {
+// seeds: optional prepared pet profiles ({username:{version,profile,alwaysOnboard}})
+// embedded in the Worker only; they never enter the repository or the Pages site.
+export async function buildWorker(projectRoot, { apiOnly = false, seeds = null } = {}) {
   const root = resolve(projectRoot);
   const assetRoot = join(root, 'web');
   const assets = {};
@@ -40,6 +42,12 @@ export async function buildWorker(projectRoot, { apiOnly = false } = {}) {
   const workerSource = await readFile(join(root, 'worker/index.js'), 'utf8');
   if (workerSource.split(marker).length !== 2) throw new Error('Worker asset placeholder must appear exactly once.');
   let source = workerSource.replace(marker, JSON.stringify(assets));
+  const seedMarker = '/*__PAWPRINT_PROFILE_SEEDS__*/ {}';
+  if (seeds) {
+    if (source.split(seedMarker).length !== 2) throw new Error('Worker profile seed placeholder must appear exactly once.');
+    const kept = Object.fromEntries(Object.entries(seeds).map(([name, seed]) => [name.toLowerCase(), { version: seed.version, profile: seed.profile ?? null, alwaysOnboard: seed.alwaysOnboard === true }]));
+    source = source.replace(seedMarker, () => JSON.stringify(kept));
+  }
   const authImport = "import { handleAuth, verifiedAccountId } from './auth.js';";
   if (source.split(authImport).length !== 2) throw new Error('Worker auth import must match the supported inliner exactly once.');
   const authSource = (await readFile(join(root, 'worker/auth.js'), 'utf8')).replace(/^export /gm, '');
@@ -78,6 +86,9 @@ export async function buildWorker(projectRoot, { apiOnly = false } = {}) {
 const invoked = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (invoked) {
   const root = dirname(dirname(fileURLToPath(import.meta.url)));
-  const result = await buildWorker(root, { apiOnly: process.argv.includes('--api-only') });
+  const apiOnly = process.argv.includes('--api-only');
+  // Ignored by git. Present only on the machine that deploys the backend.
+  const seeds = apiOnly ? JSON.parse(await readFile(join(root, 'data/local-profile-seeds.json'), 'utf8').catch(() => 'null')) : null;
+  const result = await buildWorker(root, { apiOnly, seeds });
   console.log(`Worker built: ${result.assets} embedded assets, ${result.bytes.toLocaleString('en-US')} bytes.`);
 }
